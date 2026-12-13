@@ -182,6 +182,10 @@
   </div>
   <div class="group-foot" id="key-foot">Needed for AI fill-in. The key stays on this phone and is only sent to Anthropic.</div>
 
+  <div class="group-title">Sync between devices</div>
+  <div class="group" id="sync-group"></div>
+  <div class="group-foot" id="sync-foot"></div>
+
   <div class="group-title">Your words</div>
   <div class="group">
     <div class="row">Words saved <span style="float:right" class="pos" id="set-count">0</span></div>
@@ -300,21 +304,23 @@ const store = {
 };
 
 let entries = [];
+let tombs = {}; // id -> time a word was deleted, so other devices delete it too
+const wordId = n => 'w_' + encodeURIComponent(n).replace(/\./g, '%2E').replace(/\*/g, '%2A');
 
 async function persist() {
   if (!store.db) return;
-  try { await store.set('entries', entries); }
+  try { await store.set('entries', entries); await store.set('tombs', tombs); }
   catch (e) { toast('Could not save: ' + e.message, 5000); }
 }
 
 function makeEntry(d, added = Date.now()) {
   return {
-    id: uid(),
+    id: wordId(norm(d.word)),
     word: clean(d.word), norm: norm(d.word),
     bangla: clean(d.bangla), explanation: clean(d.explanation),
     exampleEN: clean(d.exampleEN), exampleBN: clean(d.exampleBN),
     partOfSpeech: clean(d.partOfSpeech), pronunciation: clean(d.pronunciation),
-    fav: false, added,
+    fav: false, added, updated: Date.now(),
   };
 }
 const byId = id => entries.find(e => e.id === id);
@@ -462,7 +468,7 @@ function importText(text) {
   else map = { word: 0, bangla: 1, explanation: 2, exampleEN: 3, exampleBN: 4, partOfSpeech: null, pronunciation: null };
 
   const seen = new Set(entries.map(e => e.norm));
-  const result = { added: 0, duplicates: 0, blank: 0 };
+  const result = { added: 0, duplicates: 0, blank: 0, items: [] };
   const now = Date.now();
   rows.forEach((row, i) => {
     const cell = idx => (idx == null || idx >= row.length) ? '' : row[idx];
@@ -472,7 +478,10 @@ function importText(text) {
     if (!k) { result.blank++; return; }
     if (seen.has(k)) { result.duplicates++; return; }
     seen.add(k);
-    entries.push(makeEntry(d, now + i)); // keeps the file's order for "Newest"
+    const entry = makeEntry(d, now + i); // keeps the file's order for "Newest"
+    delete tombs[entry.id];
+    entries.push(entry);
+    result.items.push(entry);
     result.added++;
   });
   if (!result.added && !result.duplicates) throw new Error('No words were found. Make sure the first column is the English word.');
@@ -662,13 +671,15 @@ function openDetail(id) {
       });
       $('#d-star', body).onclick = async () => {
         e.fav = !e.fav;
+        e.updated = Date.now();
         $('#d-star', body).textContent = e.fav ? '★ Starred' : '☆ Star';
-        await persist(); renderAll();
+        await persist(); renderAll(); syncPush([e]);
       };
       $('#d-del', body).onclick = async () => {
         if (!(await ask(`Delete “${e.word}”?`))) return;
         entries = entries.filter(x => x.id !== e.id);
-        await persist(); renderAll(); closeSheet();
+        tombs[e.id] = Date.now();
+        await persist(); renderAll(); closeSheet(); syncPushDeletes([e.id]);
         toast('Deleted');
       };
     },
@@ -746,17 +757,21 @@ async function saveForm(existing) {
   if (!clean(d.word)) { toast('Type a word first.'); return; }
   const dup = findWord(d.word);
   if (dup && dup !== existing) { toast(`“${clean(d.word)}” is already in your dictionary.`); return; }
-  let id;
+  const e = makeEntry(d);
+  const oldId = existing ? existing.id : null;
   if (existing) {
-    Object.assign(existing, makeEntry(d), { id: existing.id, fav: existing.fav, added: existing.added });
-    id = existing.id;
+    // Renaming a word gives it a new id, so the old one is marked deleted everywhere.
+    Object.assign(existing, e, { fav: existing.fav, added: existing.added });
+    if (oldId !== e.id) tombs[oldId] = Date.now();
   } else {
-    const e = makeEntry(d);
     entries.push(e);
-    id = e.id;
   }
+  delete tombs[e.id];
+  const id = e.id;
   await persist();
   renderAll();
+  syncPush([existing || e]);
+  if (oldId && oldId !== id) syncPushDeletes([oldId]);
   if (existing) openDetail(id); else { closeSheet(); toast('Saved'); }
 }
 
@@ -783,6 +798,7 @@ function openImport() {
         try {
           const r = importText(text);
           await persist();
+          syncPush(r.items);
           renderAll();
           status.textContent = '✓ ' + importSummary(r);
           status.className = 'status ok';
@@ -873,12 +889,198 @@ $('#set-export').addEventListener('click', exportCSV);
 $('#delete-all').addEventListener('click', async () => {
   if (!entries.length) return;
   if (!(await ask(`Delete all ${entries.length} words? This cannot be undone. Consider exporting a backup first.`, 'Delete all'))) return;
+  const ids = entries.map(e => e.id);
+  const t = Date.now();
+  ids.forEach(id => { tombs[id] = t; });
   entries = [];
   await persist();
   renderAll();
+  syncPushDeletes(ids);
   toast('All words deleted');
 });
 $('#model-name').textContent = MODEL;
+
+// ---------- Sync (Firebase, optional) ----------
+const SYNC_CFG = 'myDictionary.firebaseConfig';
+const sync = { fb: null, auth: null, db: null, user: null, unsub: null, error: '', busy: false, last: 0, starting: false };
+
+function loadCfg() { try { return JSON.parse(localStorage.getItem(SYNC_CFG) || 'null'); } catch { return null; } }
+function parseCfg(text) {
+  const get = k => (String(text).match(new RegExp(k + '["\']?\\s*:\\s*["\']([^"\']+)["\']')) || [])[1];
+  const cfg = { apiKey: get('apiKey'), authDomain: get('authDomain'), projectId: get('projectId'), appId: get('appId') };
+  if (!cfg.apiKey || !cfg.projectId) return null;
+  if (!cfg.authDomain) cfg.authDomain = cfg.projectId + '.firebaseapp.com';
+  return cfg;
+}
+
+async function initSync() {
+  const cfg = loadCfg();
+  if (!cfg || PREVIEW || sync.fb || sync.starting) { renderSync(); return; }
+  sync.starting = true;
+  try {
+    const fb = await import('./firebase.js');
+    const app = fb.initializeApp(cfg);
+    sync.auth = fb.getAuth(app);
+    sync.db = fb.initializeFirestore(app, { localCache: fb.persistentLocalCache() });
+    const emu = localStorage.getItem('myDictionary.emulator'); // for testing only
+    if (emu) {
+      fb.connectAuthEmulator(sync.auth, 'http://' + emu + ':9099', { disableWarnings: true });
+      fb.connectFirestoreEmulator(sync.db, emu, 8080);
+    }
+    sync.fb = fb;
+    fb.onAuthStateChanged(sync.auth, user => {
+      sync.user = user;
+      stopListening();
+      if (user) startListening();
+      renderSync();
+    });
+  } catch (e) {
+    sync.error = navigator.onLine ? 'Sync could not start: ' + e.message : 'Offline. Sync will resume when you are back online.';
+  }
+  sync.starting = false;
+  renderSync();
+}
+
+const toRemote = e => ({
+  word: e.word, bangla: e.bangla, explanation: e.explanation, exampleEN: e.exampleEN, exampleBN: e.exampleBN,
+  partOfSpeech: e.partOfSpeech, pronunciation: e.pronunciation, fav: !!e.fav, added: e.added || Date.now(), updated: e.updated || Date.now(), deleted: false,
+});
+const fromRemote = (id, r) => ({
+  id, word: clean(r.word), norm: norm(r.word), bangla: r.bangla || '', explanation: r.explanation || '',
+  exampleEN: r.exampleEN || '', exampleBN: r.exampleBN || '', partOfSpeech: r.partOfSpeech || '',
+  pronunciation: r.pronunciation || '', fav: !!r.fav, added: r.added || Date.now(), updated: r.updated || 0,
+});
+const wordsCol = () => sync.fb.collection(sync.db, 'users', sync.user.uid, 'words');
+
+function startListening() {
+  let first = true;
+  sync.unsub = sync.fb.onSnapshot(wordsCol(), snap => {
+    let changed = false;
+    for (const ch of snap.docChanges()) {
+      if (ch.type === 'removed') continue;
+      const id = ch.doc.id, r = ch.doc.data(), when = r.updated || 0;
+      const local = byId(id);
+      if (local && (local.updated || 0) >= when) continue;
+      if ((tombs[id] || 0) >= when) continue;
+      if (r.deleted) {
+        if (local) { entries = entries.filter(e => e.id !== id); changed = true; }
+        tombs[id] = when;
+      } else {
+        const e = fromRemote(id, r);
+        if (local) Object.assign(local, e); else entries.push(e);
+        delete tombs[id];
+        changed = true;
+      }
+    }
+    if (first) {
+      // Send up anything this device has that the cloud doesn't yet.
+      first = false;
+      const remote = new Map(snap.docs.map(d => [d.id, d.data().updated || 0]));
+      syncPush(entries.filter(e => !remote.has(e.id) || (e.updated || 0) > remote.get(e.id)));
+      syncPushDeletes(Object.keys(tombs).filter(id => remote.has(id) && tombs[id] > remote.get(id)));
+    }
+    if (changed) { persist(); renderAll(); }
+    sync.error = '';
+    sync.last = Date.now();
+    renderSync();
+  }, err => { sync.error = 'Sync error: ' + err.message; renderSync(); });
+}
+function stopListening() { if (sync.unsub) { sync.unsub(); sync.unsub = null; } }
+
+async function writeMany(items) {
+  if (!sync.user || !items.length) return;
+  try {
+    for (let i = 0; i < items.length; i += 400) {
+      const batch = sync.fb.writeBatch(sync.db);
+      items.slice(i, i + 400).forEach(([id, data]) => batch.set(sync.fb.doc(wordsCol(), id), data));
+      await batch.commit();
+    }
+  } catch (e) { sync.error = 'Sync error: ' + e.message; renderSync(); }
+}
+function syncPush(list) { writeMany(list.map(e => [e.id, toRemote(e)])); }
+function syncPushDeletes(ids) { writeMany(ids.map(id => [id, { deleted: true, updated: tombs[id] || Date.now() }])); }
+
+function authMessage(e) {
+  const c = e.code || '';
+  if (c.includes('invalid-credential') || c.includes('wrong-password') || c.includes('user-not-found')) return 'Wrong email or password.';
+  if (c.includes('email-already-in-use')) return 'That email already has an account. Tap Sign in instead.';
+  if (c.includes('weak-password')) return 'Use a password of at least 6 characters.';
+  if (c.includes('invalid-email')) return 'That email address doesn\'t look right.';
+  if (c.includes('operation-not-allowed')) return 'Email sign-in is not turned on in Firebase yet (see the setup guide).';
+  if (c.includes('network')) return 'No internet connection.';
+  return e.message;
+}
+
+function renderSync() {
+  const g = $('#sync-group'), foot = $('#sync-foot');
+  if (!g) return;
+  const cfg = loadCfg();
+  if (PREVIEW) {
+    g.innerHTML = '<div class="row pos">Sync works in the installed app.</div>';
+    foot.textContent = '';
+    return;
+  }
+  if (!cfg) {
+    g.innerHTML = `<textarea id="sync-cfg" class="paste" style="border-radius:0;min-height:110px" placeholder="Paste your Firebase setup code here"></textarea>
+      <button class="row link" id="sync-save">Save setup code</button>`;
+    foot.textContent = 'Optional. Keeps your words the same on your phone and computer. The setup guide shows where to get the code.';
+    $('#sync-save').onclick = () => {
+      const c = parseCfg($('#sync-cfg').value);
+      if (!c) { toast('That doesn\'t look like the Firebase setup code. It should contain apiKey and projectId.', 5000); return; }
+      localStorage.setItem(SYNC_CFG, JSON.stringify(c));
+      initSync();
+    };
+    return;
+  }
+  if (!sync.fb) {
+    g.innerHTML = `<div class="row pos">${sync.starting ? 'Starting sync…' : esc(sync.error || 'Sync is not running.')}</div>
+      <button class="row link" id="sync-retry">Try again</button><button class="row danger" id="sync-forget">Remove setup code</button>`;
+    foot.textContent = '';
+    $('#sync-retry').onclick = initSync;
+    $('#sync-forget').onclick = forgetCfg;
+    return;
+  }
+  if (!sync.user) {
+    g.innerHTML = `<input id="sync-email" class="settings-input" type="email" placeholder="Email" value="${esc(sync.lastEmail || '')}" autocomplete="username" autocapitalize="off">
+      <input id="sync-pass" class="settings-input" type="password" placeholder="Password" autocomplete="current-password" style="border-top:1px solid var(--line)">
+      <button class="row link" id="sync-in">Sign in</button>
+      <button class="row link" id="sync-up">Create account (first time only)</button>
+      <button class="row link" id="sync-reset">Forgot password</button>
+      <button class="row danger" id="sync-forget">Remove setup code</button>`;
+    foot.textContent = sync.error || 'Use the same email and password on every device.';
+    const creds = () => [clean($('#sync-email').value), $('#sync-pass').value];
+    const run = async fn => {
+      const [email, pass] = creds();
+      sync.lastEmail = email;
+      if (!email || !pass) { toast('Enter your email and password.'); return; }
+      try { await fn(sync.auth, email, pass); sync.error = ''; toast('Signed in. Syncing your words…'); }
+      catch (e) { sync.error = authMessage(e); renderSync(); }
+    };
+    $('#sync-in').onclick = () => run(sync.fb.signInWithEmailAndPassword);
+    $('#sync-up').onclick = () => run(sync.fb.createUserWithEmailAndPassword);
+    $('#sync-reset').onclick = async () => {
+      const email = creds()[0];
+      if (!email) { toast('Type your email first.'); return; }
+      try { await sync.fb.sendPasswordResetEmail(sync.auth, email); toast('Password reset email sent.'); }
+      catch (e) { sync.error = authMessage(e); renderSync(); }
+    };
+    $('#sync-forget').onclick = forgetCfg;
+    return;
+  }
+  g.innerHTML = `<div class="row">Signed in as <span class="pos">${esc(sync.user.email)}</span></div>
+    <div class="row pos">${sync.error ? esc(sync.error) : sync.last ? '✓ Synced ' + new Date(sync.last).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : 'Syncing…'}</div>
+    <button class="row danger" id="sync-out">Sign out</button>`;
+  foot.textContent = 'Changes on any signed-in device appear on the others. Your words stay on this device too, so it works offline.';
+  $('#sync-out').onclick = async () => { stopListening(); await sync.fb.signOut(sync.auth); toast('Signed out'); };
+}
+
+async function forgetCfg() {
+  if (!(await ask('Remove the sync setup from this device? Your words stay on this device.', 'Remove'))) return;
+  localStorage.removeItem(SYNC_CFG);
+  if (sync.fb && sync.auth) { stopListening(); try { await sync.fb.signOut(sync.auth); } catch {} }
+  location.reload();
+}
+window.addEventListener('online', () => { if (loadCfg() && !sync.fb) initSync(); });
 
 // ---------- Tabs ----------
 $$('.tab').forEach(t => t.addEventListener('click', () => {
@@ -908,6 +1110,9 @@ Serendipity,আকস্মিক সৌভাগ্য / দৈবযোগ,Fin
   try {
     await store.open();
     entries = (await store.get('entries')) || [];
+    tombs = (await store.get('tombs')) || {};
+    // Older saves used random ids: switch to ids made from the word.
+    entries.forEach(e => { e.id = wordId(e.norm); if (!e.updated) e.updated = e.added || Date.now(); });
   } catch (e) {
     toast('Storage is not available: ' + e.message, 6000);
   }
@@ -919,6 +1124,7 @@ Serendipity,আকস্মিক সৌভাগ্য / দৈবযোগ,Fin
   }
   if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
   renderAll();
+  initSync();
   if (!PREVIEW && 'serviceWorker' in navigator && location.protocol !== 'file:') {
     navigator.serviceWorker.register('sw.js').catch(() => {});
   }
