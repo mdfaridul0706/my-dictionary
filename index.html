@@ -1,0 +1,928 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#006a4e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="My Dictionary">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<title>My Dictionary</title>
+<meta name="claude:search" content="A personal English to Bangla dictionary app for iPhone. Search words, fill in Bangla meanings, explanations and example sentences with AI, star words and practise them as flashcards. Clean iOS-style list with green accents, like a vocabulary notebook or flashcard app.">
+<style>
+  :root {
+    --accent: #006a4e;
+    --accent-soft: #e3f2ec;
+    --red: #d92d43;
+    --star: #f2b100;
+    --bg: #f2f2f7;
+    --card: #ffffff;
+    --text: #111;
+    --muted: #6b6b70;
+    --line: #dcdce0;
+    --safe-top: env(safe-area-inset-top, 0px);
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --accent: #33c78f;
+      --accent-soft: #11352a;
+      --bg: #000;
+      --card: #1c1c1e;
+      --text: #f2f2f2;
+      --muted: #9a9aa0;
+      --line: #333336;
+    }
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    font: 16px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans Bengali", "Kohinoor Bangla", sans-serif;
+    background: var(--bg); color: var(--text);
+    -webkit-text-size-adjust: 100%;
+  }
+  button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+  input, textarea, select { font: inherit; font-size: 16px; color: var(--text); }
+  .hidden { display: none !important; }
+
+  .view { display: none; padding: calc(var(--safe-top) + 8px) 16px calc(var(--safe-bottom) + 84px); max-width: 680px; margin: 0 auto; }
+  .view.active { display: block; }
+  .bar { display: flex; align-items: center; justify-content: space-between; min-height: 48px; }
+  .bar h1 { font-size: 30px; margin: 4px 0; letter-spacing: -0.5px; }
+  .icon-btn { width: 40px; height: 40px; border-radius: 20px; display: grid; place-items: center; color: var(--accent); font-size: 28px; line-height: 1; }
+  .icon-btn:active { background: var(--accent-soft); }
+
+  .search { width: 100%; padding: 10px 14px; border-radius: 12px; border: 0; background: var(--card); outline: none; -webkit-appearance: none; appearance: none; }
+  .chips { display: flex; gap: 8px; margin: 10px 0 4px; flex-wrap: wrap; align-items: center; }
+  .chip { padding: 6px 12px; border-radius: 16px; background: var(--card); font-size: 14px; }
+  .chip.on { background: var(--accent); color: #fff; }
+  .count { margin-left: auto; color: var(--muted); font-size: 13px; }
+
+  .group { background: var(--card); border-radius: 12px; overflow: hidden; margin: 12px 0; }
+  .group-title { font-size: 13px; text-transform: uppercase; color: var(--muted); margin: 18px 4px 6px; letter-spacing: .3px; }
+  .group-foot { font-size: 13px; color: var(--muted); margin: -4px 4px 12px; }
+  .row { display: block; width: 100%; text-align: left; padding: 11px 16px; border-bottom: 1px solid var(--line); }
+  .row:last-child { border-bottom: 0; }
+  button.row:active { background: var(--accent-soft); }
+  .row .w { font-weight: 600; display: flex; align-items: baseline; gap: 6px; }
+  .row .pos { font-weight: 400; font-size: 13px; color: var(--muted); }
+  .row .bn { color: var(--muted); font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .row .star { margin-left: auto; color: var(--star); font-size: 14px; }
+  .link { color: var(--accent); }
+  .danger, .btn.soft.danger { color: var(--red); }
+  .ai-row { color: var(--accent); font-weight: 600; }
+
+  .empty { text-align: center; color: var(--muted); padding: 48px 20px; }
+  .empty h2 { color: var(--text); font-size: 20px; margin: 8px 0; }
+  .btn { display: inline-block; padding: 12px 18px; border-radius: 12px; background: var(--accent); color: #fff; font-weight: 600; }
+  .btn.block { display: block; width: 100%; text-align: center; }
+  .btn.soft { background: var(--accent-soft); color: var(--accent); }
+  .btn:disabled { opacity: .45; }
+
+  .tabs { position: fixed; left: 0; right: 0; bottom: 0; display: flex; background: color-mix(in srgb, var(--card) 92%, transparent); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border-top: 1px solid var(--line); padding-bottom: var(--safe-bottom); z-index: 5; }
+  .tab { flex: 1; padding: 7px 0 5px; font-size: 11px; color: var(--muted); display: flex; flex-direction: column; align-items: center; gap: 2px; }
+  .tab svg { width: 26px; height: 26px; }
+  .tab.on { color: var(--accent); }
+
+  .sheet { position: fixed; inset: 0; background: rgba(0,0,0,.35); z-index: 10; display: flex; align-items: flex-end; justify-content: center; }
+  .sheet-panel { background: var(--bg); width: 100%; max-width: 680px; height: calc(100% - var(--safe-top) - 12px); border-radius: 14px 14px 0 0; display: flex; flex-direction: column; animation: up .22s ease-out; }
+  @keyframes up { from { transform: translateY(40px); opacity: .4; } to { transform: none; opacity: 1; } }
+  .sheet-head { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; padding: 14px 16px 10px; }
+  .sheet-head button { color: var(--accent); font-size: 17px; }
+  .sheet-head #sheet-left { justify-self: start; }
+  .sheet-head #sheet-right { justify-self: end; font-weight: 600; }
+  .sheet-head button:disabled { opacity: .4; }
+  .sheet-body { overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 0 16px calc(var(--safe-bottom) + 24px); flex: 1; }
+
+  .field { display: block; background: var(--card); border-radius: 12px; padding: 8px 14px 10px; margin: 8px 0; }
+  .field span { display: block; font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .3px; }
+  .field input, .field textarea { width: 100%; border: 0; outline: none; background: transparent; padding: 4px 0 0; resize: none; }
+  .field textarea { min-height: 2.8em; }
+  .field.word input { font-size: 22px; font-weight: 700; }
+  .status { font-size: 14px; color: var(--muted); margin: 6px 4px 10px; min-height: 1.2em; }
+  .status.err { color: var(--red); }
+  .spinner { display: inline-block; width: 14px; height: 14px; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: spin .7s linear infinite; vertical-align: -2px; margin-right: 6px; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .detail-word { display: flex; align-items: center; gap: 10px; }
+  .detail-word h2 { font-size: 34px; margin: 4px 0; flex: 1; word-break: break-word; }
+  .meta { color: var(--muted); margin: 0 0 8px; }
+  .say { width: 36px; height: 36px; border-radius: 18px; display: inline-grid; place-items: center; color: var(--accent); flex: none; }
+  .say:active { background: var(--accent-soft); }
+  .say svg { width: 22px; height: 22px; }
+  .dfield { background: var(--card); border-radius: 12px; padding: 10px 14px; margin: 10px 0; display: flex; gap: 8px; align-items: flex-start; }
+  .dfield > div { flex: 1; }
+  .dfield .label { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .3px; margin-bottom: 2px; }
+  .dfield .val { white-space: pre-wrap; user-select: text; -webkit-user-select: text; }
+  .dfield .val.big { font-size: 21px; }
+  .dfield .val.it { font-style: italic; }
+  .actions { display: flex; gap: 10px; margin: 16px 0; }
+  .actions .btn { flex: 1; text-align: center; }
+
+  .card { background: var(--card); border-radius: 20px; padding: 28px 22px; min-height: 340px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 12px; margin: 16px 0 20px; }
+  .card .cw { font-size: 38px; font-weight: 700; word-break: break-word; }
+  .card hr { width: 60%; border: 0; border-top: 1px solid var(--line); margin: 6px 0; }
+  .card .cbn { font-size: 22px; }
+  .card .cex { font-style: italic; color: var(--muted); }
+  .card .tap { font-size: 13px; color: var(--muted); }
+
+  textarea.paste { width: 100%; min-height: 150px; border: 0; border-radius: 12px; padding: 12px; background: var(--card); font: 13px/1.4 ui-monospace, Menlo, monospace; outline: none; }
+  .settings-input { width: 100%; border: 0; padding: 12px 16px; background: transparent; outline: none; }
+  .ok { color: var(--accent); }
+
+  .toast { position: fixed; left: 50%; bottom: calc(var(--safe-bottom) + 80px); transform: translateX(-50%); background: rgba(30,30,30,.92); color: #fff; padding: 10px 16px; border-radius: 12px; font-size: 14px; z-index: 20; max-width: 88%; text-align: center; opacity: 0; transition: opacity .2s; pointer-events: none; }
+  .toast.show { opacity: 1; }
+  .ask-box { background: var(--card); border-radius: 16px; padding: 18px; width: min(340px, 88%); text-align: center; }
+  .ask-box .actions { margin: 12px 0 0; }
+  .preview-note { position: sticky; top: 0; z-index: 4; background: #fff4cc; color: #5a4500; font-size: 13px; padding: 8px 16px; text-align: center; }
+  textarea.export { width: 100%; min-height: 220px; border: 0; border-radius: 12px; padding: 12px; background: var(--card); color: var(--text); font: 12px/1.4 ui-monospace, Menlo, monospace; }
+</style>
+</head>
+<body>
+
+<!-- WORDS -->
+<section id="view-words" class="view active">
+  <div class="bar">
+    <h1>My Dictionary</h1>
+    <button id="btn-add" class="icon-btn" aria-label="Add a word">＋</button>
+  </div>
+  <input id="search" class="search" type="search" placeholder="Search English or বাংলা" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="search">
+  <div class="chips">
+    <button class="chip on" data-sort="az">A to Z</button>
+    <button class="chip" data-sort="new">Newest</button>
+    <button class="chip" id="chip-star">★ Starred</button>
+    <span class="count" id="count"></span>
+  </div>
+  <div id="list-wrap"></div>
+</section>
+
+<!-- REVIEW -->
+<section id="view-review" class="view">
+  <div class="bar">
+    <h1>Review</h1>
+    <button id="review-star" class="icon-btn" aria-label="Starred words only">☆</button>
+  </div>
+  <div id="review-wrap"></div>
+</section>
+
+<!-- SETTINGS -->
+<section id="view-settings" class="view">
+  <div class="bar"><h1>Settings</h1></div>
+
+  <div class="group-title">Claude API key</div>
+  <div class="group">
+    <input id="api-key" class="settings-input" type="password" placeholder="Paste your key (sk-ant-…)" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
+    <button class="row link" id="save-key">Save key</button>
+    <button class="row danger hidden" id="remove-key">Remove key</button>
+    <a class="row link" href="https://console.anthropic.com/" target="_blank" rel="noopener">Get a key at console.anthropic.com</a>
+  </div>
+  <div class="group-foot" id="key-foot">Needed for AI fill-in. The key stays on this phone and is only sent to Anthropic.</div>
+
+  <div class="group-title">Your words</div>
+  <div class="group">
+    <div class="row">Words saved <span style="float:right" class="pos" id="set-count">0</span></div>
+    <button class="row link" id="set-import">Import from CSV or a pasted table</button>
+    <button class="row link" id="set-export">Export all as CSV (backup)</button>
+  </div>
+  <div class="group-foot">Your words are stored only on this phone. Export a backup now and then.</div>
+
+  <div class="group">
+    <button class="row danger" id="delete-all">Delete all words</button>
+  </div>
+  <div class="group-foot">AI model: <span id="model-name"></span></div>
+</section>
+
+<nav class="tabs">
+  <button class="tab on" data-view="words">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/></svg>
+    Words
+  </button>
+  <button class="tab" data-view="review">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3" y="6" width="14" height="15" rx="2.5"/><path d="M7 3h11.5A2.5 2.5 0 0 1 21 5.5V17"/></svg>
+    Review
+  </button>
+  <button class="tab" data-view="settings">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg>
+    Settings
+  </button>
+</nav>
+
+<div id="sheet" class="sheet hidden">
+  <div class="sheet-panel" role="dialog" aria-modal="true">
+    <div class="sheet-head">
+      <button id="sheet-left"></button>
+      <strong id="sheet-title"></strong>
+      <button id="sheet-right"></button>
+    </div>
+    <div id="sheet-body" class="sheet-body"></div>
+  </div>
+</div>
+<div id="ask" class="sheet hidden" style="align-items:center">
+  <div class="ask-box">
+    <p id="ask-msg"></p>
+    <div class="actions"><button class="btn soft" id="ask-no">Cancel</button><button class="btn" id="ask-yes" style="background:var(--red)">Delete</button></div>
+  </div>
+</div>
+<div id="preview-note" class="preview-note hidden">Preview only. AI lookup, saving between visits, export and Home Screen install work in the installed app.</div>
+<div id="toast" class="toast"></div>
+
+<script>
+'use strict';
+
+// ---------- Settings ----------
+const MODEL = 'claude-opus-5-5';
+const KEY_STORAGE = 'myDictionary.apiKey';
+const PREVIEW = false; // true only in the claude.ai preview build
+
+function ask(message, yes = 'Delete') {
+  return new Promise(resolve => {
+    $('#ask-msg').textContent = message;
+    $('#ask-yes').textContent = yes;
+    $('#ask').classList.remove('hidden');
+    const done = v => { $('#ask').classList.add('hidden'); resolve(v); };
+    $('#ask-yes').onclick = () => done(true);
+    $('#ask-no').onclick = () => done(false);
+  });
+}
+
+// ---------- Helpers ----------
+const $ = (sel, root = document) => root.querySelector(sel);
+const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const clean = s => String(s ?? '').trim();
+const norm = s => clean(s).toLowerCase();
+const uid = () => (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2));
+const SPEAKER = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg>';
+
+let toastTimer;
+function toast(msg, ms = 2600) {
+  const t = $('#toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), ms);
+}
+
+const mem = {};
+function getKey() { try { return localStorage.getItem(KEY_STORAGE) || ''; } catch { return mem.key || ''; } }
+function setKey(v) { try { if (v) localStorage.setItem(KEY_STORAGE, v); else localStorage.removeItem(KEY_STORAGE); } catch { mem.key = v; } }
+
+// ---------- Storage (IndexedDB on the phone) ----------
+const store = {
+  db: null,
+  open() {
+    return new Promise((resolve, reject) => {
+      const req = indexedDB.open('my-dictionary', 1);
+      req.onupgradeneeded = () => req.result.createObjectStore('kv');
+      req.onsuccess = () => { this.db = req.result; resolve(); };
+      req.onerror = () => reject(req.error);
+    });
+  },
+  get(key) {
+    return new Promise((resolve, reject) => {
+      const req = this.db.transaction('kv').objectStore('kv').get(key);
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
+    });
+  },
+  set(key, value) {
+    return new Promise((resolve, reject) => {
+      const tx = this.db.transaction('kv', 'readwrite');
+      tx.objectStore('kv').put(value, key);
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error);
+    });
+  },
+};
+
+let entries = [];
+
+async function persist() {
+  if (!store.db) return;
+  try { await store.set('entries', entries); }
+  catch (e) { toast('Could not save: ' + e.message, 5000); }
+}
+
+function makeEntry(d, added = Date.now()) {
+  return {
+    id: uid(),
+    word: clean(d.word), norm: norm(d.word),
+    bangla: clean(d.bangla), explanation: clean(d.explanation),
+    exampleEN: clean(d.exampleEN), exampleBN: clean(d.exampleBN),
+    partOfSpeech: clean(d.partOfSpeech), pronunciation: clean(d.pronunciation),
+    fav: false, added,
+  };
+}
+const byId = id => entries.find(e => e.id === id);
+const findWord = w => entries.find(e => e.norm === norm(w));
+
+// ---------- Claude lookup ----------
+const SYSTEM_PROMPT = `You write entries for a personal English-to-Bangla dictionary used by a Bangla speaker who is building their English vocabulary.
+
+For the English word or phrase you are given, return:
+- word: the word as it is normally written (fix an obvious misspelling; keep the user's capitalisation otherwise).
+- bangla: one to three natural Bangla equivalents in Bangla script, separated by " / ".
+- explanation: one or two clear English sentences giving the main meaning, plus a common secondary sense if there is one, and typical context (for example tiredness, illness, formal writing).
+- exampleEN: one natural, everyday English example sentence using the word.
+- exampleBN: a natural Bangla translation of that example sentence (fluent, not word-for-word).
+- partOfSpeech: for example "adjective", "noun", "verb", "phrasal verb", "idiom".
+- pronunciation: British IPA between slashes, for example /ˈmʌzi/.
+
+Example for "Muzzy":
+bangla: ঝিমঝিম ভাবযুক্ত / আচ্ছন্ন / অস্পষ্ট
+explanation: Feeling mentally confused, drowsy, or unable to think clearly, often because of tiredness, illness, or alcohol; it can also describe something blurred or indistinct.
+exampleEN: He felt muzzy and disorientated after waking from a deep sleep.
+exampleBN: গভীর ঘুম থেকে ওঠার পর তার মাথা ঝিমঝিম করছিল এবং সে দিশেহারা বোধ করছিল।
+partOfSpeech: adjective
+pronunciation: /ˈmʌzi/`;
+
+const FIELD_NAMES = ['word', 'bangla', 'explanation', 'exampleEN', 'exampleBN', 'partOfSpeech', 'pronunciation'];
+const SCHEMA = {
+  type: 'object',
+  properties: Object.fromEntries(FIELD_NAMES.map(f => [f, { type: 'string' }])),
+  required: FIELD_NAMES,
+  additionalProperties: false,
+};
+
+async function lookUp(word) {
+  if (PREVIEW) throw new Error('This preview can\'t reach Claude. AI fill-in works in the installed app.');
+  const key = getKey();
+  if (!key) throw new Error('Add your Claude API key in Settings to use AI fill-in.');
+  let res;
+  try {
+    res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: {
+        'content-type': 'application/json',
+        'x-api-key': key,
+        'anthropic-version': '2026-10-21',
+        'anthropic-beta': 'server-side-fallback-2026-07-01',
+        'anthropic-dangerous-direct-browser-access': 'true',
+      },
+      body: JSON.stringify({
+        model: MODEL,
+        max_tokens: 8000,
+        fallbacks: 'default',
+        output_config: { effort: 'low', format: { type: 'json_schema', schema: SCHEMA } },
+        system: SYSTEM_PROMPT,
+        messages: [{ role: 'user', content: 'Word: ' + word }],
+      }),
+    });
+  } catch {
+    throw new Error('Could not reach the AI. Check your internet connection and try again.');
+  }
+  const data = await res.json().catch(() => null);
+  if (!res.ok) {
+    if (res.status === 401) throw new Error('Your API key was not accepted. Check it in Settings.');
+    const msg = data?.error?.message || res.statusText;
+    throw new Error(`AI error (${res.status})${msg ? ': ' + msg : ''}`);
+  }
+  if (data?.stop_reason === 'refusal') throw new Error('The AI declined to answer for this word. You can still fill it in yourself.');
+  const text = (data?.content || []).filter(b => b.type === 'text').map(b => b.text).join('');
+  let out;
+  try { out = JSON.parse(text); } catch { throw new Error("The AI's answer could not be read. Please try again."); }
+  if (!clean(out.word)) out.word = word;
+  return out;
+}
+
+// ---------- Table parsing (CSV, tab-separated, Markdown) ----------
+function parseTable(input) {
+  const text = String(input).replace(/﻿/g, '').replace(/\r\n?/g, '\n');
+  const first = text.split('\n').find(l => l.trim()) || '';
+  if (first.trim().startsWith('|')) return parseMarkdown(text);
+  const count = ch => first.split(ch).length - 1;
+  const tabs = count('\t'), commas = count(','), semis = count(';');
+  const delim = tabs >= Math.max(1, commas) ? '\t' : (semis > commas ? ';' : ',');
+  return parseDelimited(text, delim);
+}
+
+function parseDelimited(text, delim) {
+  const rows = [];
+  let row = [], field = '', inQuotes = false;
+  const s = text + '\n';
+  for (let i = 0; i < s.length; i++) {
+    const c = s[i];
+    if (inQuotes) {
+      if (c === '"') {
+        if (s[i + 1] === '"') { field += '"'; i++; } else inQuotes = false;
+      } else field += c;
+    } else if (c === '"' && field.trim() === '') {
+      field = ''; inQuotes = true;
+    } else if (c === delim) {
+      row.push(field.trim()); field = '';
+    } else if (c === '\n') {
+      row.push(field.trim()); field = '';
+      if (row.some(x => x)) rows.push(row);
+      row = [];
+    } else field += c;
+  }
+  return rows;
+}
+
+function parseMarkdown(text) {
+  const rows = [];
+  for (let line of text.split('\n')) {
+    line = line.trim();
+    if (!line.startsWith('|')) continue;
+    line = line.slice(1);
+    if (line.endsWith('|')) line = line.slice(0, -1);
+    const cells = line.split('|').map(c => c.trim());
+    if (cells.every(c => c && /^[\s:-]+$/.test(c))) continue; // |---|---|
+    if (cells.some(c => c)) rows.push(cells.map(c => c.replace(/\*\*/g, '')));
+  }
+  return rows;
+}
+
+function headerMap(row) {
+  const cells = row.map(c => norm(c));
+  const isWord = c => c === 'word' || c.startsWith('word ') || c === 'english';
+  if (!cells.some(isWord)) return null;
+  const m = { word: 0, bangla: 1, explanation: 2, exampleEN: 3, exampleBN: 4, partOfSpeech: null, pronunciation: null };
+  cells.forEach((c, i) => {
+    if (c.includes('example')) {
+      if (/bn|bangla|bengali|বাংলা/.test(c)) m.exampleBN = i; else m.exampleEN = i;
+    } else if (isWord(c)) m.word = i;
+    else if (/bangla|bengali|বাংলা/.test(c) || c === 'bn') m.bangla = i;
+    else if (/explanation|meaning|definition/.test(c)) m.explanation = i;
+    else if (c.includes('part of speech') || c === 'pos' || c === 'type') m.partOfSpeech = i;
+    else if (c.includes('pronunciation') || c === 'ipa') m.pronunciation = i;
+  });
+  return m;
+}
+
+function importText(text) {
+  const rows = parseTable(text);
+  if (!rows.length) throw new Error('No words were found. Make sure the first column is the English word.');
+  let map = headerMap(rows[0]);
+  if (map) rows.shift();
+  else map = { word: 0, bangla: 1, explanation: 2, exampleEN: 3, exampleBN: 4, partOfSpeech: null, pronunciation: null };
+
+  const seen = new Set(entries.map(e => e.norm));
+  const result = { added: 0, duplicates: 0, blank: 0 };
+  const now = Date.now();
+  rows.forEach((row, i) => {
+    const cell = idx => (idx == null || idx >= row.length) ? '' : row[idx];
+    const d = {};
+    for (const f of FIELD_NAMES) d[f] = cell(map[f]);
+    const k = norm(d.word);
+    if (!k) { result.blank++; return; }
+    if (seen.has(k)) { result.duplicates++; return; }
+    seen.add(k);
+    entries.push(makeEntry(d, now + i)); // keeps the file's order for "Newest"
+    result.added++;
+  });
+  if (!result.added && !result.duplicates) throw new Error('No words were found. Make sure the first column is the English word.');
+  return result;
+}
+
+function importSummary(r) {
+  const parts = [`Added ${r.added} word${r.added === 1 ? '' : 's'}.`];
+  if (r.duplicates) parts.push(`Skipped ${r.duplicates} already saved.`);
+  if (r.blank) parts.push(`Skipped ${r.blank} row${r.blank === 1 ? '' : 's'} with no word.`);
+  return parts.join(' ');
+}
+
+// ---------- CSV export ----------
+function toCSV() {
+  const q = v => /[",\n\r]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v;
+  const lines = ['Word,Bangla,Explanation (EN),Example (EN),Example (BN),Part of speech,Pronunciation'];
+  [...entries].sort((a, b) => a.norm.localeCompare(b.norm)).forEach(e => {
+    lines.push([e.word, e.bangla, e.explanation, e.exampleEN, e.exampleBN, e.partOfSpeech, e.pronunciation].map(q).join(','));
+  });
+  return '﻿' + lines.join('\r\n') + '\r\n';
+}
+
+async function exportCSV() {
+  if (!entries.length) { toast('No words to export yet.'); return; }
+  if (PREVIEW) {
+    openSheet({ title: 'Export', left: 'Done', html: '<p class="group-foot" style="margin:8px 4px">In the installed app this saves a CSV file. Here is the same data:</p><textarea class="export" readonly>' + esc(toCSV().replace(/^\uFEFF/, '')) + '</textarea>' });
+    return;
+  }
+  const file = new File([toCSV()], 'My Dictionary.csv', { type: 'text/csv' });
+  if (navigator.canShare && navigator.canShare({ files: [file] })) {
+    try { await navigator.share({ files: [file], title: 'My Dictionary' }); return; }
+    catch (e) { if (e.name === 'AbortError') return; }
+  }
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(file);
+  a.download = file.name;
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 2000);
+}
+
+// ---------- Speech ----------
+function say(text, lang) {
+  if (!text || !('speechSynthesis' in window)) return;
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = lang;
+  const voices = speechSynthesis.getVoices();
+  const want = lang.toLowerCase();
+  const voice = voices.find(v => v.lang.replace('_', '-').toLowerCase() === want)
+    || voices.find(v => v.lang.toLowerCase().startsWith(want.slice(0, 2)));
+  if (voice) u.voice = voice;
+  else if (want.startsWith('bn') && voices.length) {
+    toast('No Bangla voice on this phone yet. Add one in iPhone Settings → Accessibility → Spoken Content → Voices.', 5000);
+  }
+  speechSynthesis.speak(u);
+}
+if ('speechSynthesis' in window) speechSynthesis.getVoices();
+
+// ---------- Sheet (pop-up panel) ----------
+const sheet = { onClose: null };
+function openSheet({ title = '', left = 'Close', onLeft, right = '', onRight, html = '', mount }) {
+  $('#sheet-title').textContent = title;
+  const l = $('#sheet-left'), r = $('#sheet-right');
+  l.textContent = left; l.onclick = onLeft || closeSheet;
+  r.textContent = right; r.onclick = onRight || null; r.disabled = false;
+  r.classList.toggle('hidden', !right);
+  const body = $('#sheet-body');
+  body.innerHTML = html;
+  body.scrollTop = 0;
+  $('#sheet').classList.remove('hidden');
+  document.body.style.overflow = 'hidden';
+  sheet.token = uid();
+  if (mount) mount(body, sheet.token);
+}
+function closeSheet() {
+  $('#sheet').classList.add('hidden');
+  $('#sheet-body').innerHTML = '';
+  document.body.style.overflow = '';
+  sheet.token = null;
+}
+$('#sheet').addEventListener('click', e => { if (e.target.id === 'sheet') closeSheet(); });
+
+// ---------- Words list ----------
+const state = { view: 'words', sort: 'az', starred: false, query: '', reviewStarred: false, reviewId: null, revealed: false };
+
+function filtered() {
+  const q = state.query.trim();
+  const k = norm(q);
+  let list = state.starred ? entries.filter(e => e.fav) : entries.slice();
+  if (q) {
+    list = list.filter(e => e.norm.includes(k) || e.bangla.toLowerCase().includes(k) || e.explanation.toLowerCase().includes(k));
+    const rank = e => e.norm === k ? 0 : e.norm.startsWith(k) ? 1 : e.norm.includes(k) ? 2 : 3;
+    list.sort((a, b) => rank(a) - rank(b) || a.norm.localeCompare(b.norm));
+  } else if (state.sort === 'new') {
+    list.sort((a, b) => b.added - a.added);
+  } else {
+    list.sort((a, b) => a.norm.localeCompare(b.norm));
+  }
+  return list;
+}
+
+function renderWords() {
+  const q = state.query.trim();
+  const list = filtered();
+  const wrap = $('#list-wrap');
+  $('#count').textContent = entries.length ? `${entries.length} word${entries.length === 1 ? '' : 's'}` : '';
+  let html = '';
+  if (q && !findWord(q)) {
+    html += `<div class="group"><button class="row ai-row" data-ai="${esc(q)}">✨ Look up “${esc(q)}” with AI</button></div>`;
+  }
+  if (!entries.length) {
+    html += `<div class="empty"><h2>No words yet</h2><p>Search for a word above and tap “Look up with AI”, or import the words you already have.</p><button class="btn" data-action="import">Import words</button></div>`;
+  } else if (!list.length && !q) {
+    html += `<div class="empty"><h2>No starred words</h2><p>Open a word and tap ☆ Star to add it here.</p></div>`;
+  } else if (list.length) {
+    html += '<div class="group">' + list.map(e => `
+      <button class="row" data-id="${e.id}">
+        <div class="w">${esc(e.word)}${e.partOfSpeech ? `<span class="pos">${esc(e.partOfSpeech)}</span>` : ''}${e.fav ? '<span class="star">★</span>' : ''}</div>
+        ${e.bangla ? `<div class="bn">${esc(e.bangla)}</div>` : ''}
+      </button>`).join('') + '</div>';
+  }
+  wrap.innerHTML = html;
+}
+
+$('#list-wrap').addEventListener('click', e => {
+  const row = e.target.closest('[data-id]');
+  if (row) return openDetail(row.dataset.id);
+  const ai = e.target.closest('[data-ai]');
+  if (ai) return openForm(null, ai.dataset.ai);
+  if (e.target.closest('[data-action="import"]')) openImport();
+});
+
+$('#search').addEventListener('input', e => { state.query = e.target.value; renderWords(); });
+$('#search').addEventListener('keydown', e => {
+  if (e.key === 'Enter') {
+    const q = state.query.trim();
+    e.target.blur();
+    if (q && !findWord(q)) openForm(null, q);
+    else if (q) openDetail(findWord(q).id);
+  }
+});
+$$('[data-sort]').forEach(b => b.addEventListener('click', () => {
+  state.sort = b.dataset.sort;
+  $$('[data-sort]').forEach(x => x.classList.toggle('on', x === b));
+  renderWords();
+}));
+$('#chip-star').addEventListener('click', () => {
+  state.starred = !state.starred;
+  $('#chip-star').classList.toggle('on', state.starred);
+  renderWords();
+});
+$('#btn-add').addEventListener('click', () => {
+  const q = state.query.trim();
+  openForm(null, q && !findWord(q) ? q : '');
+});
+
+// ---------- Word detail ----------
+function openDetail(id) {
+  const e = byId(id);
+  if (!e) return;
+  const sayBtn = (text, lang) => `<button class="say" data-say="${esc(text)}" data-lang="${lang}" aria-label="Read aloud">${SPEAKER}</button>`;
+  const field = (label, val, lang, cls = '') => val ? `
+    <div class="dfield"><div><div class="label">${label}</div><div class="val ${cls}">${esc(val)}</div></div>${lang ? sayBtn(val, lang) : ''}</div>` : '';
+  const meta = [e.partOfSpeech, e.pronunciation].filter(Boolean).map(esc).join('  ·  ');
+  openSheet({
+    left: 'Close',
+    right: 'Edit',
+    onRight: () => openForm(e),
+    html: `
+      <div class="detail-word"><h2>${esc(e.word)}</h2>${sayBtn(e.word, 'en-GB')}</div>
+      ${meta ? `<p class="meta">${meta}</p>` : ''}
+      ${field('Bangla', e.bangla, 'bn-BD', 'big')}
+      ${field('Explanation (EN)', e.explanation, null)}
+      ${field('Example (EN)', e.exampleEN, 'en-GB', 'it')}
+      ${field('Example (BN)', e.exampleBN, 'bn-BD')}
+      <div class="actions">
+        <button class="btn soft" id="d-star">${e.fav ? '★ Starred' : '☆ Star'}</button>
+        <button class="btn soft danger" id="d-del">Delete</button>
+      </div>
+      <p class="meta" style="text-align:center;font-size:13px">Added ${new Date(e.added).toLocaleDateString()}</p>`,
+    mount(body) {
+      body.addEventListener('click', ev => {
+        const s = ev.target.closest('[data-say]');
+        if (s) say(s.dataset.say, s.dataset.lang);
+      });
+      $('#d-star', body).onclick = async () => {
+        e.fav = !e.fav;
+        $('#d-star', body).textContent = e.fav ? '★ Starred' : '☆ Star';
+        await persist(); renderAll();
+      };
+      $('#d-del', body).onclick = async () => {
+        if (!(await ask(`Delete “${e.word}”?`))) return;
+        entries = entries.filter(x => x.id !== e.id);
+        await persist(); renderAll(); closeSheet();
+        toast('Deleted');
+      };
+    },
+  });
+}
+
+// ---------- Add / edit ----------
+function openForm(existing, initialWord = '') {
+  const d = existing ? { ...existing } : { word: initialWord };
+  const input = (name, label, ph, opts = '') => `<label class="field"><span>${label}</span><input name="${name}" value="${esc(d[name] || '')}" placeholder="${esc(ph)}" autocomplete="off" ${opts}></label>`;
+  const area = (name, label, ph, rows = 2) => `<label class="field"><span>${label}</span><textarea name="${name}" rows="${rows}" placeholder="${esc(ph)}">${esc(d[name] || '')}</textarea></label>`;
+  openSheet({
+    title: existing ? 'Edit' : 'New word',
+    left: 'Cancel',
+    onLeft: () => existing ? openDetail(existing.id) : closeSheet(),
+    right: 'Save',
+    onRight: () => saveForm(existing),
+    html: `
+      <form id="entry-form" onsubmit="return false">
+        <label class="field word"><span>Word</span><input name="word" value="${esc(d.word || '')}" placeholder="English word or phrase" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="search"></label>
+        ${existing ? '' : `<button type="button" class="btn block soft" id="f-ai">✨ Fill in with AI</button>`}
+        <div class="status" id="f-status">${existing ? '' : 'AI fills in the rest. You can edit anything before saving.'}</div>
+        ${area('bangla', 'Bangla', 'বাংলা অর্থ', 1)}
+        ${area('explanation', 'Explanation (EN)', 'What the word means', 3)}
+        ${area('exampleEN', 'Example (EN)', 'An English sentence using the word', 2)}
+        ${area('exampleBN', 'Example (BN)', 'বাংলা উদাহরণ', 2)}
+        ${input('partOfSpeech', 'Part of speech (optional)', 'e.g. adjective', 'autocapitalize="off"')}
+        ${input('pronunciation', 'Pronunciation (optional)', 'e.g. /ˈmʌzi/', 'autocapitalize="off" autocorrect="off" spellcheck="false"')}
+      </form>`,
+    mount(body, token) {
+      const form = $('#entry-form', body);
+      const grow = t => { t.style.height = 'auto'; t.style.height = t.scrollHeight + 'px'; };
+      $$('textarea', form).forEach(t => { grow(t); t.addEventListener('input', () => grow(t)); });
+      const wordInput = form.elements.word;
+      if (!existing) {
+        const run = () => aiFill(form, token);
+        $('#f-ai', body).onclick = run;
+        wordInput.addEventListener('keydown', ev => { if (ev.key === 'Enter') { ev.preventDefault(); run(); } });
+        if (clean(initialWord) && getKey()) run();
+        else if (!clean(initialWord)) setTimeout(() => wordInput.focus(), 250);
+      }
+    },
+  });
+}
+
+async function aiFill(form, token) {
+  const word = clean(form.elements.word.value);
+  const status = $('#f-status');
+  const btn = $('#f-ai');
+  if (!word) { status.textContent = 'Type a word first.'; status.className = 'status err'; return; }
+  if (btn.disabled) return;
+  btn.disabled = true;
+  $('#sheet-right').disabled = true;
+  status.className = 'status';
+  status.innerHTML = '<span class="spinner"></span>Looking up “' + esc(word) + '”…';
+  try {
+    const out = await lookUp(word);
+    if (sheet.token !== token) return; // panel was closed meanwhile
+    for (const f of FIELD_NAMES) if (form.elements[f]) form.elements[f].value = clean(out[f]);
+    $$('textarea', form).forEach(t => { t.style.height = 'auto'; t.style.height = t.scrollHeight + 'px'; });
+    status.textContent = 'Check the details, then tap Save.';
+  } catch (e) {
+    if (sheet.token !== token) return;
+    status.textContent = e.message;
+    status.className = 'status err';
+  } finally {
+    if (sheet.token === token) { btn.disabled = false; $('#sheet-right').disabled = false; }
+  }
+}
+
+async function saveForm(existing) {
+  const form = $('#entry-form');
+  const d = {};
+  for (const f of FIELD_NAMES) d[f] = form.elements[f].value;
+  if (!clean(d.word)) { toast('Type a word first.'); return; }
+  const dup = findWord(d.word);
+  if (dup && dup !== existing) { toast(`“${clean(d.word)}” is already in your dictionary.`); return; }
+  let id;
+  if (existing) {
+    Object.assign(existing, makeEntry(d), { id: existing.id, fav: existing.fav, added: existing.added });
+    id = existing.id;
+  } else {
+    const e = makeEntry(d);
+    entries.push(e);
+    id = e.id;
+  }
+  await persist();
+  renderAll();
+  if (existing) openDetail(id); else { closeSheet(); toast('Saved'); }
+}
+
+// ---------- Import ----------
+function openImport() {
+  openSheet({
+    title: 'Import words',
+    left: 'Done',
+    html: `
+      <div class="group-title">From a file</div>
+      <label class="btn block soft" style="margin-bottom:6px">Choose a CSV file<input type="file" id="imp-file" accept=".csv,.tsv,.txt,text/csv,text/plain,text/tab-separated-values" class="hidden"></label>
+      <div class="group-foot" style="margin-top:6px">Columns: Word, Bangla, Explanation (EN), Example (EN), Example (BN). Words you already have are skipped.</div>
+      <div class="group-title">Or paste a table</div>
+      <textarea class="paste" id="imp-text" placeholder="Copy a table from ChatGPT and paste it here"></textarea>
+      <div class="actions">
+        <button class="btn soft" id="imp-paste">Paste</button>
+        <button class="btn" id="imp-go">Import pasted text</button>
+      </div>
+      <div class="status" id="imp-status"></div>`,
+    mount(body) {
+      const status = $('#imp-status', body);
+      const run = async text => {
+        status.className = 'status';
+        try {
+          const r = importText(text);
+          await persist();
+          renderAll();
+          status.textContent = '✓ ' + importSummary(r);
+          status.className = 'status ok';
+          $('#imp-text', body).value = '';
+        } catch (e) {
+          status.textContent = e.message;
+          status.className = 'status err';
+        }
+      };
+      $('#imp-file', body).onchange = async ev => {
+        const file = ev.target.files[0];
+        if (!file) return;
+        try { await run(await file.text()); }
+        catch { status.textContent = 'This file could not be read. Save it as CSV (UTF-8) and try again.'; status.className = 'status err'; }
+        ev.target.value = '';
+      };
+      $('#imp-paste', body).onclick = async () => {
+        try { $('#imp-text', body).value = await navigator.clipboard.readText(); }
+        catch { toast('Tap and hold in the box, then choose Paste.'); }
+      };
+      $('#imp-go', body).onclick = () => {
+        const text = $('#imp-text', body).value;
+        if (!text.trim()) { toast('Paste a table first.'); return; }
+        run(text);
+      };
+    },
+  });
+}
+
+// ---------- Review (flashcards) ----------
+function reviewPool() { return state.reviewStarred ? entries.filter(e => e.fav) : entries; }
+function nextCard() {
+  const pool = reviewPool();
+  const others = pool.filter(e => e.id !== state.reviewId);
+  const pick = others[Math.floor(Math.random() * others.length)] || pool[0];
+  state.reviewId = pick ? pick.id : null;
+  state.revealed = false;
+}
+function renderReview() {
+  $('#review-star').textContent = state.reviewStarred ? '★' : '☆';
+  const pool = reviewPool();
+  let e = byId(state.reviewId);
+  if (!e || !pool.includes(e)) { nextCard(); e = byId(state.reviewId); }
+  const wrap = $('#review-wrap');
+  if (!e) {
+    wrap.innerHTML = `<div class="empty"><h2>Nothing to review</h2><p>${state.reviewStarred ? 'Star some words to review them here.' : 'Add some words first.'}</p></div>`;
+    return;
+  }
+  wrap.innerHTML = `
+    <div class="card" id="card">
+      <div class="cw">${esc(e.word)}</div>
+      ${e.partOfSpeech ? `<div class="meta">${esc(e.partOfSpeech)}</div>` : ''}
+      ${state.revealed ? `
+        <hr>
+        <div class="cbn">${esc(e.bangla)}</div>
+        <div>${esc(e.explanation)}</div>
+        ${e.exampleEN ? `<div class="cex">${esc(e.exampleEN)}</div>` : ''}` : '<div class="tap">Tap to reveal</div>'}
+    </div>
+    <button class="btn block" id="review-next">${state.revealed ? 'Next word' : 'Show meaning'}</button>`;
+  const reveal = () => { if (state.revealed) { nextCard(); } else state.revealed = true; renderReview(); };
+  $('#card').onclick = () => { if (!state.revealed) reveal(); };
+  $('#review-next').onclick = reveal;
+}
+$('#review-star').addEventListener('click', () => { state.reviewStarred = !state.reviewStarred; nextCard(); renderReview(); });
+
+// ---------- Settings ----------
+function renderSettings() {
+  $('#set-count').textContent = entries.length;
+  const has = !!getKey();
+  $('#remove-key').classList.toggle('hidden', !has);
+  if (document.activeElement !== $('#api-key')) $('#api-key').value = getKey();
+}
+$('#save-key').addEventListener('click', () => {
+  const v = clean($('#api-key').value);
+  if (!v) { toast('Paste your key first.'); return; }
+  setKey(v);
+  renderSettings();
+  toast('Key saved');
+});
+$('#remove-key').addEventListener('click', () => {
+  setKey("");
+  $('#api-key').value = '';
+  renderSettings();
+  toast('Key removed');
+});
+$('#set-import').addEventListener('click', openImport);
+$('#set-export').addEventListener('click', exportCSV);
+$('#delete-all').addEventListener('click', async () => {
+  if (!entries.length) return;
+  if (!(await ask(`Delete all ${entries.length} words? This cannot be undone. Consider exporting a backup first.`, 'Delete all'))) return;
+  entries = [];
+  await persist();
+  renderAll();
+  toast('All words deleted');
+});
+$('#model-name').textContent = MODEL;
+
+// ---------- Tabs ----------
+$$('.tab').forEach(t => t.addEventListener('click', () => {
+  state.view = t.dataset.view;
+  $$('.tab').forEach(x => x.classList.toggle('on', x === t));
+  $$('.view').forEach(v => v.classList.toggle('active', v.id === 'view-' + state.view));
+  if (state.view === 'review') { nextCard(); }
+  renderAll();
+  window.scrollTo(0, 0);
+}));
+
+function renderAll() {
+  renderWords();
+  if (state.view === 'review') renderReview();
+  renderSettings();
+}
+
+// Sample words shown only in the preview build.
+const SAMPLE_CSV = `Word,Bangla,Explanation (EN),Example (EN),Example (BN),Part of speech,Pronunciation
+Muzzy,ঝিমঝিম ভাবযুক্ত / আচ্ছন্ন / অস্পষ্ট,"Feeling mentally confused, drowsy, or unable to think clearly, often because of tiredness, illness, or alcohol; it can also describe something blurred or indistinct.",He felt muzzy and disorientated after waking from a deep sleep.,গভীর ঘুম থেকে ওঠার পর তার মাথা ঝিমঝিম করছিল এবং সে দিশেহারা বোধ করছিল।,adjective,/ˈmʌzi/
+Ephemeral,ক্ষণস্থায়ী / অস্থায়ী,"Lasting for a very short time; often used for fame, trends, or beauty that fades quickly.",Social media fame is often ephemeral.,সোশ্যাল মিডিয়ার খ্যাতি প্রায়ই ক্ষণস্থায়ী হয়।,adjective,/ɪˈfem(ə)rəl/
+Laconic,স্বল্পভাষী / সংক্ষিপ্ত,"Using very few words, sometimes in a way that seems rude or mysterious.","His laconic reply, ""Fine"", ended the conversation.","তার সংক্ষিপ্ত উত্তর, ""ঠিক আছে"", কথোপকথনটা শেষ করে দিল।",adjective,/ləˈkɒnɪk/
+Serendipity,আকস্মিক সৌভাগ্য / দৈবযোগ,Finding something good or useful by chance when you were not looking for it.,Meeting my business partner on a train was pure serendipity.,ট্রেনে আমার ব্যবসায়িক অংশীদারের সঙ্গে দেখা হওয়াটা ছিল নিছক দৈবযোগ।,noun,/ˌserənˈdɪpəti/`;
+
+// ---------- Start ----------
+(async function start() {
+  try {
+    await store.open();
+    entries = (await store.get('entries')) || [];
+  } catch (e) {
+    toast('Storage is not available: ' + e.message, 6000);
+  }
+  if (PREVIEW) {
+    document.body.prepend($('#preview-note'));
+    $('#preview-note').classList.remove('hidden');
+    if (!entries.length) importText(SAMPLE_CSV);
+    renderAll();
+  }
+  if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+  renderAll();
+  if (!PREVIEW && 'serviceWorker' in navigator && location.protocol !== 'file:') {
+    navigator.serviceWorker.register('sw.js').catch(() => {});
+  }
+})();
+</script>
+</body>
+</html>
