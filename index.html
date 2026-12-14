@@ -173,14 +173,18 @@
 <section id="view-settings" class="view">
   <div class="bar"><h1>Settings</h1></div>
 
-  <div class="group-title">Claude API key</div>
+  <div class="group-title">AI for “Look up with AI”</div>
+  <div class="chips" style="margin:0 0 6px">
+    <button class="chip" data-provider="openai">OpenAI (ChatGPT)</button>
+    <button class="chip" data-provider="claude">Claude</button>
+  </div>
   <div class="group">
-    <input id="api-key" class="settings-input" type="password" placeholder="Paste your key (sk-ant-…)" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
+    <input id="api-key" class="settings-input" type="password" placeholder="Paste your key" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
     <button class="row link" id="save-key">Save key</button>
     <button class="row danger hidden" id="remove-key">Remove key</button>
-    <a class="row link" href="https://console.anthropic.com/" target="_blank" rel="noopener">Get a key at console.anthropic.com</a>
+    <a class="row link" id="key-link" href="https://platform.openai.com/api-keys" target="_blank" rel="noopener">Get a key</a>
   </div>
-  <div class="group-foot" id="key-foot">Needed for AI fill-in. The key stays on this phone and is only sent to Anthropic.</div>
+  <div class="group-foot" id="key-foot"></div>
 
   <div class="group-title">Sync between devices</div>
   <div class="group" id="sync-group"></div>
@@ -238,8 +242,17 @@
 'use strict';
 
 // ---------- Settings ----------
-const MODEL = 'claude-opus-5-5';
-const KEY_STORAGE = 'myDictionary.apiKey';
+const CLAUDE_MODEL = 'claude-opus-5-5';
+// OpenAI model names change often, so the app tries these in order and remembers the first one that works.
+const OPENAI_MODELS = ['gpt-6.2-sol', 'gpt-6.1-sol', 'gpt-6.1-terra', 'gpt-5.4-mini', 'gpt-5-mini', 'gpt-4.1-mini'];
+const PROVIDERS = {
+  openai: { name: 'OpenAI', storage: 'myDictionary.openaiKey', placeholder: 'Paste your OpenAI key (sk-…)',
+    link: 'https://platform.openai.com/api-keys', linkText: 'Get a key at platform.openai.com', company: 'OpenAI' },
+  claude: { name: 'Claude', storage: 'myDictionary.apiKey', placeholder: 'Paste your Claude key (sk-ant-…)',
+    link: 'https://console.anthropic.com/', linkText: 'Get a key at console.anthropic.com', company: 'Anthropic' },
+};
+const PROVIDER_STORAGE = 'myDictionary.provider';
+const OPENAI_MODEL_STORAGE = 'myDictionary.openaiModel';
 const PREVIEW = false; // true only in the claude.ai preview build
 
 function ask(message, yes = 'Delete') {
@@ -272,8 +285,12 @@ function toast(msg, ms = 2600) {
 }
 
 const mem = {};
-function getKey() { try { return localStorage.getItem(KEY_STORAGE) || ''; } catch { return mem.key || ''; } }
-function setKey(v) { try { if (v) localStorage.setItem(KEY_STORAGE, v); else localStorage.removeItem(KEY_STORAGE); } catch { mem.key = v; } }
+function lsGet(k) { try { return localStorage.getItem(k) || ''; } catch { return mem[k] || ''; } }
+function lsSet(k, v) { try { if (v) localStorage.setItem(k, v); else localStorage.removeItem(k); } catch { mem[k] = v; } }
+function getProvider() { const p = lsGet(PROVIDER_STORAGE); return PROVIDERS[p] ? p : 'openai'; }
+function getKey() { return lsGet(PROVIDERS[getProvider()].storage); }
+function setKey(v) { lsSet(PROVIDERS[getProvider()].storage, v); }
+function currentModel() { return getProvider() === 'claude' ? CLAUDE_MODEL : (lsGet(OPENAI_MODEL_STORAGE) || OPENAI_MODELS[0]); }
 
 // ---------- Storage (IndexedDB on the phone) ----------
 const store = {
@@ -355,9 +372,65 @@ const SCHEMA = {
 };
 
 async function lookUp(word) {
-  if (PREVIEW) throw new Error('This preview can\'t reach Claude. AI fill-in works in the installed app.');
+  if (PREVIEW) throw new Error('This preview can\'t reach the AI. AI fill-in works in the installed app.');
+  const provider = getProvider();
   const key = getKey();
-  if (!key) throw new Error('Add your Claude API key in Settings to use AI fill-in.');
+  if (!key) throw new Error(`Add your ${PROVIDERS[provider].name} API key in Settings to use AI fill-in.`);
+  const out = provider === 'claude' ? await lookUpClaude(word, key) : await lookUpOpenAI(word, key);
+  if (!clean(out.word)) out.word = word;
+  return out;
+}
+
+const NETWORK_ERROR = 'Could not reach the AI. Check your internet connection and try again.';
+const READ_ERROR = "The AI's answer could not be read. Please try again.";
+const REFUSED = 'The AI declined to answer for this word. You can still fill it in yourself.';
+
+async function lookUpOpenAI(word, key) {
+  const saved = lsGet(OPENAI_MODEL_STORAGE);
+  const models = saved ? [saved, ...OPENAI_MODELS.filter(m => m !== saved)] : OPENAI_MODELS;
+  let format = { type: 'json_schema', json_schema: { name: 'dictionary_entry', strict: true, schema: SCHEMA } };
+  for (let i = 0; i < models.length; i++) {
+    const model = models[i];
+    let res;
+    try {
+      res = await fetch('https://api.openai.com/v1/chat/completions', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', 'authorization': 'Bearer ' + key },
+        body: JSON.stringify({
+          model,
+          max_completion_tokens: 8000,
+          response_format: format,
+          messages: [
+            { role: 'system', content: SYSTEM_PROMPT + '\n\nReply with one JSON object with exactly these keys: ' + FIELD_NAMES.join(', ') + '.' },
+            { role: 'user', content: 'Word: ' + word },
+          ],
+        }),
+      });
+    } catch { throw new Error(NETWORK_ERROR); }
+    const data = await res.json().catch(() => null);
+    const err = data?.error || {};
+    const msg = String(err.message || '');
+    if (!res.ok) {
+      if (res.status === 401) throw new Error('Your OpenAI key was not accepted. Check it in Settings.');
+      if (res.status === 429 && /quota|billing/i.test(msg + (err.code || ''))) throw new Error('Your OpenAI account has no credit left. Add some under Billing at platform.openai.com.');
+      const modelMissing = res.status === 404 || err.code === 'model_not_found' || (/model/i.test(msg) && /does not exist|not found|access/i.test(msg));
+      if (modelMissing && i < models.length - 1) continue; // try the next model name
+      if (res.status === 400 && /response_format|json_schema/i.test(msg) && format.type !== 'json_object') {
+        format = { type: 'json_object' }; i--; continue; // older models: plain JSON mode
+      }
+      throw new Error(`AI error (${res.status})${msg ? ': ' + msg : ''}`);
+    }
+    const message = data?.choices?.[0]?.message || {};
+    if (message.refusal) throw new Error(REFUSED);
+    let out;
+    try { out = JSON.parse(message.content || ''); } catch { throw new Error(READ_ERROR); }
+    if (model !== saved) { lsSet(OPENAI_MODEL_STORAGE, model); renderSettings(); }
+    return out;
+  }
+  throw new Error('None of the OpenAI models could be used with this key.');
+}
+
+async function lookUpClaude(word, key) {
   let res;
   try {
     res = await fetch('https://api.anthropic.com/v1/messages', {
@@ -370,7 +443,7 @@ async function lookUp(word) {
         'anthropic-dangerous-direct-browser-access': 'true',
       },
       body: JSON.stringify({
-        model: MODEL,
+        model: CLAUDE_MODEL,
         max_tokens: 8000,
         fallbacks: 'default',
         output_config: { effort: 'low', format: { type: 'json_schema', schema: SCHEMA } },
@@ -379,20 +452,17 @@ async function lookUp(word) {
       }),
     });
   } catch {
-    throw new Error('Could not reach the AI. Check your internet connection and try again.');
+    throw new Error(NETWORK_ERROR);
   }
   const data = await res.json().catch(() => null);
   if (!res.ok) {
-    if (res.status === 401) throw new Error('Your API key was not accepted. Check it in Settings.');
+    if (res.status === 401) throw new Error('Your Claude key was not accepted. Check it in Settings.');
     const msg = data?.error?.message || res.statusText;
     throw new Error(`AI error (${res.status})${msg ? ': ' + msg : ''}`);
   }
-  if (data?.stop_reason === 'refusal') throw new Error('The AI declined to answer for this word. You can still fill it in yourself.');
+  if (data?.stop_reason === 'refusal') throw new Error(REFUSED);
   const text = (data?.content || []).filter(b => b.type === 'text').map(b => b.text).join('');
-  let out;
-  try { out = JSON.parse(text); } catch { throw new Error("The AI's answer could not be read. Please try again."); }
-  if (!clean(out.word)) out.word = word;
-  return out;
+  try { return JSON.parse(text); } catch { throw new Error(READ_ERROR); }
 }
 
 // ---------- Table parsing (CSV, tab-separated, Markdown) ----------
@@ -867,9 +937,16 @@ $('#review-star').addEventListener('click', () => { state.reviewStarred = !state
 // ---------- Settings ----------
 function renderSettings() {
   $('#set-count').textContent = entries.length;
+  const p = PROVIDERS[getProvider()];
   const has = !!getKey();
+  $$('[data-provider]').forEach(b => b.classList.toggle('on', b.dataset.provider === getProvider()));
+  $('#api-key').placeholder = p.placeholder;
+  $('#key-link').href = p.link;
+  $('#key-link').textContent = p.linkText;
+  $('#key-foot').textContent = (has ? '✓ Key saved. ' : 'Needed for AI fill-in. ') + `The key stays on this device and is only sent to ${p.company}.`;
   $('#remove-key').classList.toggle('hidden', !has);
   if (document.activeElement !== $('#api-key')) $('#api-key').value = getKey();
+  $('#model-name').textContent = currentModel();
 }
 $('#save-key').addEventListener('click', () => {
   const v = clean($('#api-key').value);
@@ -898,7 +975,11 @@ $('#delete-all').addEventListener('click', async () => {
   syncPushDeletes(ids);
   toast('All words deleted');
 });
-$('#model-name').textContent = MODEL;
+$$('[data-provider]').forEach(b => b.addEventListener('click', () => {
+  lsSet(PROVIDER_STORAGE, b.dataset.provider);
+  $('#api-key').value = getKey();
+  renderSettings();
+}));
 
 // ---------- Sync (Firebase, optional) ----------
 const SYNC_CFG = 'myDictionary.firebaseConfig';
