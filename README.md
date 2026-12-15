@@ -26,12 +26,18 @@ Everything below can be done on your iPhone. It takes about 15 minutes once.
 2. Tap the **Share** button (square with an arrow) → **Add to Home Screen** → **Add**.
 3. Open **My Dictionary** from the Home Screen from now on. Your words live in this Home Screen app.
 
-## Step 3: Get a Claude API key (for AI fill-in)
+## Step 3: Get an OpenAI API key (for AI fill-in)
 
-1. In Safari, go to **console.anthropic.com** and sign up (this is separate from a claude.ai account).
-2. Under **Billing**, add a little credit. US$5 goes a long way; each word costs about one or two cents. You can also set a monthly spending limit there.
-3. Under **API Keys**, tap **Create Key** and copy it (it starts with `sk-ant-`).
-4. In the app, open **Settings**, paste the key and tap **Save key**.
+The app uses OpenAI (the company behind ChatGPT) by default. Note that a ChatGPT Plus subscription does not include API use; the API is billed separately, pay as you go.
+
+1. In Safari or on your computer, go to **platform.openai.com** and sign in with the same account you use for ChatGPT.
+2. Open **Settings → Billing** and add a little credit. US$5 goes a long way; each word costs well under one cent. You can set a monthly limit there too.
+3. Open **API keys** (platform.openai.com/api-keys), tap **Create new secret key**, give it a name such as `my-dictionary`, and copy it. It starts with `sk-`. You can only see it once, so paste it straight into the app.
+4. In the app, open **Settings**, make sure **OpenAI (ChatGPT)** is selected, paste the key and tap **Save key**.
+
+Each device needs the key once (it isn't synced, for safety).
+
+**Prefer Claude?** Tap **Claude** in Settings and paste a key from console.anthropic.com instead. You can switch back any time; each key is remembered separately.
 
 ## Step 4: Bring in your ChatGPT words
 
@@ -90,13 +96,17 @@ Words already on each device are merged (no duplicates), and from then on any ch
 ## Using it
 
 - **Words:** search in English or Bangla. If the word isn't saved, tap **✨ Look up with AI** (or press Search on the keyboard). Check the details and tap **Save**.
-- Tap a word to see everything, hear it read aloud (🔊), **Star** it, edit it, or delete it.
-- **Review:** flashcards. Tap ☆ at the top to practise only starred words.
-- **Export:** Settings → Export all as CSV, to keep a backup in Files or open it in Excel.
+- In **A to Z** order, words are grouped under letter headings that stay at the top while you scroll. Tap or slide along the **A–Z strip** on the right edge to jump to a letter.
+- **Word of the day** sits at the top of the list. Try to remember the meaning, then tap to check.
+- Each word shows its level: **New**, **Learning** or **Known**. Tap **Still learning** to see only the words you haven't mastered.
+- **Word page:** tap a word to see everything, hear it read aloud (🔊), see how well you know it, and add similar and opposite words plus a memory tip with AI. Write your own sentence with the word and AI tells you if it is right. You can **Star** it, **Mark as tricky**, edit it, or delete it.
+- **Learn:** set a daily goal (Settings), then tap **Start today's review**. Flashcards come back just before you'd forget them: tap Forgot, Hard, Good or Easy. Words you forget come back again in the same session.
+- **Quizzes** (in Learn): Bangla → English, English → Bangla, fill the gap, and a tricky-words mix. Your streak, goal ring and 7-day chart show your progress.
+- **Export:** Settings → Export all as CSV, to keep a backup in Files or open it in Excel. The backup includes similar words, opposite words and memory tips.
 
 ## Good to know
 
 - **Back up now and then** if you don't use sync. Without sync, your words are stored only inside the Home Screen app, and deleting the app from your Home Screen deletes them too.
 - **Bangla read-aloud** needs a Bangla voice: iPhone Settings → Accessibility → Spoken Content → Voices → add Bangla.
 - **Updates:** if I send you a new version, upload the new files to the same GitHub repository (replacing the old ones). The app picks up the change the next time you open it twice.
-- Your API key is kept on your phone and only sent to Anthropic.
+- Your API key is kept on your phone and only sent to the AI provider you chose (OpenAI or Anthropic).

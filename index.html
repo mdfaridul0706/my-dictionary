@@ -136,6 +136,101 @@
 
   .toast { position: fixed; left: 50%; bottom: calc(var(--safe-bottom) + 80px); transform: translateX(-50%); background: rgba(30,30,30,.92); color: #fff; padding: 10px 16px; border-radius: 12px; font-size: 14px; z-index: 20; max-width: 88%; text-align: center; opacity: 0; transition: opacity .2s; pointer-events: none; }
   .toast.show { opacity: 1; }
+  /* status bar backdrop so sticky headings never sit under the clock */
+  body::before { content: ''; position: fixed; top: 0; left: 0; right: 0; height: var(--safe-top); background: var(--bg); z-index: 4; }
+  .letter { position: sticky; top: var(--safe-top); z-index: 3; background: var(--bg); display: flex; justify-content: space-between; align-items: baseline; padding: 10px 4px 4px; font-weight: 800; color: var(--accent); font-size: 15px; border-bottom: 1px solid var(--line); margin-top: 6px; }
+  .letter-n { font-size: 12px; font-weight: 500; color: var(--muted); }
+  .letter + .group { margin-top: 6px; }
+  #view-words.with-az .chips, #view-words.with-az #list-wrap { margin-right: 16px; }
+  .az { position: fixed; right: 2px; top: 50%; transform: translateY(-50%); z-index: 6; display: flex; flex-direction: column; align-items: center; padding: 4px 2px; touch-action: none; user-select: none; -webkit-user-select: none; }
+  .az span { font-size: 11px; font-weight: 700; color: var(--accent); line-height: 15px; width: 18px; text-align: center; cursor: pointer; }
+  .az span.off { color: var(--line); }
+  @media (max-height: 640px) { .az span { line-height: 12px; font-size: 10px; } }
+  .word-row { display: flex; align-items: center; gap: 10px; }
+  .wr-main { flex: 1; min-width: 0; }
+  .lv { flex: none; font-size: 11px; font-weight: 600; padding: 3px 8px; border-radius: 10px; }
+  .lv-new { background: #eef0f4; color: #4a4f5c; }
+  .lv-learn { background: #fff1d6; color: #7a4b00; }
+  .lv-known { background: #dff3ea; color: #00573f; }
+  .lv-text.lv-new, .lv-text.lv-learn, .lv-text.lv-known { background: none; }
+  @media (prefers-color-scheme: dark) {
+    .lv-new { background: #2a2c33; color: #c9ccd6; } .lv-learn { background: #3a2c10; color: #ffcf7a; } .lv-known { background: #10352a; color: #7fe0b5; }
+  }
+  .wotd { display: block; width: 100%; text-align: left; background: var(--accent); color: #fff; border-radius: 16px; padding: 14px 16px; margin: 12px 0 2px; }
+  .wotd-top { display: flex; justify-content: space-between; font-size: 12px; font-weight: 600; opacity: .9; }
+  .wotd-tag { background: rgba(255,255,255,.2); padding: 2px 8px; border-radius: 10px; }
+  .wotd-word { font-size: 24px; font-weight: 800; margin-top: 2px; }
+  .wotd-bn { font-size: 17px; }
+  .wotd-hint { font-size: 13px; opacity: .9; margin-top: 2px; }
+  .mastery, .panel { background: var(--card); border-radius: 12px; padding: 12px 14px; margin: 10px 0; }
+  .mastery-top { display: flex; justify-content: space-between; font-size: 13px; color: var(--muted); }
+  .mastery-top .lv-text { font-weight: 700; }
+  .bars { display: flex; gap: 4px; margin: 8px 0 6px; }
+  .bars i { flex: 1; height: 6px; border-radius: 3px; background: var(--line); }
+  .bars i.on { background: var(--accent); }
+  .mastery-foot { font-size: 12px; color: var(--muted); }
+  .panel .label { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .3px; margin-bottom: 6px; }
+  .tags { display: flex; flex-wrap: wrap; gap: 6px; }
+  .tag { font-size: 13px; padding: 5px 10px; border-radius: 12px; }
+  .tag.syn { background: var(--accent-soft); color: var(--accent); }
+  .tag.ant { background: #fde9e9; color: #9b1c1c; }
+  .tip { margin-top: 10px; background: var(--accent-soft); color: var(--text); border-radius: 10px; padding: 9px 11px; font-size: 14px; text-align: left; }
+  textarea.sentence { width: 100%; border: 1px solid var(--line); border-radius: 10px; padding: 9px 11px; background: var(--bg); resize: none; outline: none; margin-bottom: 8px; }
+  .feedback { margin-top: 10px; background: var(--accent-soft); border-radius: 10px; padding: 9px 11px; font-size: 14px; text-align: left; }
+  .feedback.bad { background: #fff1d6; color: #5a3800; }
+  .improved { margin-top: 4px; font-style: italic; }
+  .btn.soft.warn { background: #fff1d6; color: #7a4b00; }
+  .goal-card { background: var(--card); border-radius: 18px; padding: 14px 16px; display: flex; gap: 16px; align-items: center; margin-top: 10px; }
+  .goal-text { display: flex; flex-direction: column; gap: 4px; }
+  .goal-big { font-size: 18px; font-weight: 700; }
+  .streak { font-size: 14px; font-weight: 600; color: #b45309; }
+  .start-btn { display: block; width: 100%; background: var(--accent); color: #fff; border-radius: 16px; padding: 15px; margin: 12px 0; text-align: center; }
+  .start-btn b { display: block; font-size: 18px; }
+  .start-btn span { font-size: 13px; opacity: .9; }
+  .start-btn.soft { background: var(--accent-soft); color: var(--accent); }
+  .stat-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .stat-grid div { background: var(--card); border-radius: 14px; padding: 10px; text-align: center; }
+  .stat-grid b { display: block; font-size: 22px; }
+  .stat-grid span { font-size: 12px; color: var(--muted); }
+  .mode-row { display: flex; align-items: center; gap: 12px; }
+  .mode-tag { width: 36px; height: 36px; border-radius: 10px; background: var(--accent-soft); color: var(--accent); display: grid; place-items: center; font-weight: 800; font-size: 13px; flex: none; }
+  .mode-text { flex: 1; min-width: 0; }
+  .mode-text b { display: block; font-size: 15px; }
+  .mode-text span { display: block; font-size: 13px; color: var(--muted); }
+  .chev { color: var(--muted); font-size: 20px; }
+  .week { background: var(--card); border-radius: 14px; padding: 12px 14px; margin: 12px 0; }
+  .week-top { display: flex; justify-content: space-between; font-size: 13px; color: var(--muted); }
+  .week-bars { display: flex; align-items: flex-end; gap: 8px; height: 58px; margin-top: 8px; }
+  .week-bars div { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 3px; height: 100%; }
+  .week-bars i { width: 100%; border-radius: 4px; background: var(--accent); }
+  .week-bars i.today { background: #f2b100; }
+  .week-bars span { font-size: 10px; color: var(--muted); }
+  .progress { height: 8px; background: var(--line); border-radius: 4px; overflow: hidden; margin: 2px 0 12px; }
+  .progress i { display: block; height: 100%; background: var(--accent); transition: width .2s; }
+  .card.fc, .card.quiz-card, .card.done-card { margin-top: 0; justify-content: flex-start; }
+  .fc-meta { display: flex; align-items: center; gap: 6px; justify-content: center; margin: 0; }
+  .bn-ex { font-style: normal; }
+  .grades { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+  .grade { border-radius: 14px; padding: 10px 4px; display: flex; flex-direction: column; align-items: center; gap: 2px; min-height: 58px; }
+  .grade b { font-size: 15px; } .grade span { font-size: 12px; opacity: .85; }
+  .g-forgot { background: #fde3e3; color: #9b1c1c; }
+  .g-hard { background: #fff1d6; color: #7a4b00; }
+  .g-good { background: #dff3ea; color: #00573f; }
+  .g-easy { background: var(--accent); color: #fff; }
+  .tally { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
+  .tally span { font-size: 13px; padding: 4px 10px; border-radius: 10px; }
+  .q-kind { font-size: 13px; color: var(--muted); }
+  .q-prompt { font-size: 28px; font-weight: 800; }
+  .q-prompt.bn-big { font-size: 24px; font-weight: 600; }
+  .opts { display: flex; flex-direction: column; gap: 8px; width: 100%; margin-top: 6px; }
+  .opt { border: 2px solid var(--line); border-radius: 14px; padding: 12px 14px; font-size: 16px; font-weight: 600; text-align: left; min-height: 48px; background: var(--card); }
+  .opt.right { border-color: #00a36c; background: #effaf5; color: #00573f; }
+  .opt.wrong { border-color: #e0a3a3; background: #fdf1f1; color: #9b1c1c; }
+  .opt.dim { opacity: .55; }
+  .gap-text { font-size: 18px; line-height: 1.6; }
+  .gap { display: inline-block; min-width: 90px; border-bottom: 2px solid var(--accent); font-weight: 700; color: var(--accent); }
+  .gap-input { width: 100%; padding: 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); outline: none; }
+
   .ask-box { background: var(--card); border-radius: 16px; padding: 18px; width: min(340px, 88%); text-align: center; }
   .ask-box .actions { margin: 12px 0 0; }
   .preview-note { position: sticky; top: 0; z-index: 4; background: #fff4cc; color: #5a4500; font-size: 13px; padding: 8px 16px; text-align: center; }
@@ -155,18 +250,17 @@
     <button class="chip on" data-sort="az">A to Z</button>
     <button class="chip" data-sort="new">Newest</button>
     <button class="chip" id="chip-star">★ Starred</button>
+    <button class="chip" id="chip-learn">Still learning</button>
     <span class="count" id="count"></span>
   </div>
   <div id="list-wrap"></div>
+  <div id="az" class="az hidden" aria-label="Jump to letter"></div>
 </section>
 
-<!-- REVIEW -->
-<section id="view-review" class="view">
-  <div class="bar">
-    <h1>Review</h1>
-    <button id="review-star" class="icon-btn" aria-label="Starred words only">☆</button>
-  </div>
-  <div id="review-wrap"></div>
+<!-- LEARN -->
+<section id="view-learn" class="view">
+  <div class="bar"><h1>Learn</h1></div>
+  <div id="learn-wrap"></div>
 </section>
 
 <!-- SETTINGS -->
@@ -185,6 +279,15 @@
     <a class="row link" id="key-link" href="https://platform.openai.com/api-keys" target="_blank" rel="noopener">Get a key</a>
   </div>
   <div class="group-foot" id="key-foot"></div>
+
+  <div class="group-title">Daily goal</div>
+  <div class="chips" style="margin:0 0 6px" id="goal-chips">
+    <button class="chip" data-goal="10">10 words</button>
+    <button class="chip" data-goal="20">20 words</button>
+    <button class="chip" data-goal="30">30 words</button>
+    <button class="chip" data-goal="50">50 words</button>
+  </div>
+  <div class="group-foot">How many reviews and quiz answers you aim for each day.</div>
 
   <div class="group-title">Sync between devices</div>
   <div class="group" id="sync-group"></div>
@@ -209,9 +312,9 @@
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/></svg>
     Words
   </button>
-  <button class="tab" data-view="review">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3" y="6" width="14" height="15" rx="2.5"/><path d="M7 3h11.5A2.5 2.5 0 0 1 21 5.5V17"/></svg>
-    Review
+  <button class="tab" data-view="learn">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 2 8l10 5 10-5z"/><path d="M6 10.5V16c3 2.5 9 2.5 12 0v-5.5"/></svg>
+    Learn
   </button>
   <button class="tab" data-view="settings">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg>
@@ -326,7 +429,7 @@ const wordId = n => 'w_' + encodeURIComponent(n).replace(/\./g, '%2E').replace(/
 
 async function persist() {
   if (!store.db) return;
-  try { await store.set('entries', entries); await store.set('tombs', tombs); }
+  try { await store.set('entries', entries); await store.set('tombs', tombs); await store.set('stats', stats); }
   catch (e) { toast('Could not save: ' + e.message, 5000); }
 }
 
@@ -337,13 +440,14 @@ function makeEntry(d, added = Date.now()) {
     bangla: clean(d.bangla), explanation: clean(d.explanation),
     exampleEN: clean(d.exampleEN), exampleBN: clean(d.exampleBN),
     partOfSpeech: clean(d.partOfSpeech), pronunciation: clean(d.pronunciation),
+    synonyms: clean(d.synonyms), antonyms: clean(d.antonyms), memoryTip: clean(d.memoryTip),
     fav: false, added, updated: Date.now(),
   };
 }
 const byId = id => entries.find(e => e.id === id);
 const findWord = w => entries.find(e => e.norm === norm(w));
 
-// ---------- Claude lookup ----------
+// ---------- AI (OpenAI or Claude) ----------
 const SYSTEM_PROMPT = `You write entries for a personal English-to-Bangla dictionary used by a Bangla speaker who is building their English vocabulary.
 
 For the English word or phrase you are given, return:
@@ -354,6 +458,9 @@ For the English word or phrase you are given, return:
 - exampleBN: a natural Bangla translation of that example sentence (fluent, not word-for-word).
 - partOfSpeech: for example "adjective", "noun", "verb", "phrasal verb", "idiom".
 - pronunciation: British IPA between slashes, for example /ˈmʌzi/.
+- synonyms: two to four common English words with a similar meaning, separated by commas (empty if there are none).
+- antonyms: one to three common English opposites, separated by commas (empty if there are none).
+- memoryTip: one short, memorable tip for remembering the meaning, such as a sound-alike, the word's parts, or a vivid picture. Under 25 words.
 
 Example for "Muzzy":
 bangla: ঝিমঝিম ভাবযুক্ত / আচ্ছন্ন / অস্পষ্ট
@@ -361,34 +468,61 @@ explanation: Feeling mentally confused, drowsy, or unable to think clearly, ofte
 exampleEN: He felt muzzy and disorientated after waking from a deep sleep.
 exampleBN: গভীর ঘুম থেকে ওঠার পর তার মাথা ঝিমঝিম করছিল এবং সে দিশেহারা বোধ করছিল।
 partOfSpeech: adjective
-pronunciation: /ˈmʌzi/`;
+pronunciation: /ˈmʌzi/
+synonyms: groggy, foggy, hazy
+antonyms: alert, clear-headed
+memoryTip: Muzzy sounds like "muddy": your head feels muddy and unclear.`;
+
+const SENTENCE_PROMPT = `You are a warm, encouraging English tutor for a Bangla speaker who is learning new English words.
+The learner wrote a sentence using a target word. Return:
+- correct: "yes" if the target word is used with the right meaning, otherwise "no".
+- feedback: one or two short, friendly sentences. Praise what works, then point out the most useful grammar or usage fix, if any. Use simple English.
+- improved: the learner's sentence, corrected and natural. Keep their idea. If it is already good, repeat it unchanged.`;
 
 const FIELD_NAMES = ['word', 'bangla', 'explanation', 'exampleEN', 'exampleBN', 'partOfSpeech', 'pronunciation'];
-const SCHEMA = {
+const EXTRA_FIELDS = ['synonyms', 'antonyms', 'memoryTip'];
+const ENTRY_FIELDS = [...FIELD_NAMES, ...EXTRA_FIELDS];
+const schemaFor = fields => ({
   type: 'object',
-  properties: Object.fromEntries(FIELD_NAMES.map(f => [f, { type: 'string' }])),
-  required: FIELD_NAMES,
+  properties: Object.fromEntries(fields.map(f => [f, { type: 'string' }])),
+  required: fields,
   additionalProperties: false,
-};
+});
 
-async function lookUp(word) {
-  if (PREVIEW) throw new Error('This preview can\'t reach the AI. AI fill-in works in the installed app.');
+const NETWORK_ERROR = 'Could not reach the AI. Check your internet connection and try again.';
+const READ_ERROR = "The AI's answer could not be read. Please try again.";
+const REFUSED = 'The AI declined to answer this one. You can still fill it in yourself.';
+
+async function callAI(system, user, fields) {
+  if (PREVIEW) throw new Error('This preview can\'t reach the AI. AI features work in the installed app.');
   const provider = getProvider();
   const key = getKey();
-  if (!key) throw new Error(`Add your ${PROVIDERS[provider].name} API key in Settings to use AI fill-in.`);
-  const out = provider === 'claude' ? await lookUpClaude(word, key) : await lookUpOpenAI(word, key);
+  if (!key) throw new Error(`Add your ${PROVIDERS[provider].name} API key in Settings to use AI.`);
+  const schema = schemaFor(fields);
+  return provider === 'claude'
+    ? callClaude(system, user, schema, key)
+    : callOpenAI(system + '\n\nReply with one JSON object with exactly these keys: ' + fields.join(', ') + '.', user, schema, key);
+}
+
+async function lookUp(word) {
+  const out = await callAI(SYSTEM_PROMPT, 'Word: ' + word, ENTRY_FIELDS);
   if (!clean(out.word)) out.word = word;
   return out;
 }
 
-const NETWORK_ERROR = 'Could not reach the AI. Check your internet connection and try again.';
-const READ_ERROR = "The AI's answer could not be read. Please try again.";
-const REFUSED = 'The AI declined to answer for this word. You can still fill it in yourself.';
+async function lookUpExtras(e) {
+  const out = await callAI(SYSTEM_PROMPT, `Word: ${e.word}\nMeaning already saved: ${e.explanation || e.bangla}`, ENTRY_FIELDS);
+  return { synonyms: clean(out.synonyms), antonyms: clean(out.antonyms), memoryTip: clean(out.memoryTip) };
+}
 
-async function lookUpOpenAI(word, key) {
+async function checkSentence(e, sentence) {
+  return callAI(SENTENCE_PROMPT, `Target word: ${e.word}\nMeaning: ${e.explanation || e.bangla}\nLearner's sentence: ${sentence}`, ['correct', 'feedback', 'improved']);
+}
+
+async function callOpenAI(system, user, schema, key) {
   const saved = lsGet(OPENAI_MODEL_STORAGE);
   const models = saved ? [saved, ...OPENAI_MODELS.filter(m => m !== saved)] : OPENAI_MODELS;
-  let format = { type: 'json_schema', json_schema: { name: 'dictionary_entry', strict: true, schema: SCHEMA } };
+  let format = { type: 'json_schema', json_schema: { name: 'reply', strict: true, schema } };
   for (let i = 0; i < models.length; i++) {
     const model = models[i];
     let res;
@@ -400,10 +534,7 @@ async function lookUpOpenAI(word, key) {
           model,
           max_completion_tokens: 8000,
           response_format: format,
-          messages: [
-            { role: 'system', content: SYSTEM_PROMPT + '\n\nReply with one JSON object with exactly these keys: ' + FIELD_NAMES.join(', ') + '.' },
-            { role: 'user', content: 'Word: ' + word },
-          ],
+          messages: [{ role: 'system', content: system }, { role: 'user', content: user }],
         }),
       });
     } catch { throw new Error(NETWORK_ERROR); }
@@ -430,7 +561,7 @@ async function lookUpOpenAI(word, key) {
   throw new Error('None of the OpenAI models could be used with this key.');
 }
 
-async function lookUpClaude(word, key) {
+async function callClaude(system, user, schema, key) {
   let res;
   try {
     res = await fetch('https://api.anthropic.com/v1/messages', {
@@ -446,14 +577,12 @@ async function lookUpClaude(word, key) {
         model: CLAUDE_MODEL,
         max_tokens: 8000,
         fallbacks: 'default',
-        output_config: { effort: 'low', format: { type: 'json_schema', schema: SCHEMA } },
-        system: SYSTEM_PROMPT,
-        messages: [{ role: 'user', content: 'Word: ' + word }],
+        output_config: { effort: 'low', format: { type: 'json_schema', schema } },
+        system,
+        messages: [{ role: 'user', content: user }],
       }),
     });
-  } catch {
-    throw new Error(NETWORK_ERROR);
-  }
+  } catch { throw new Error(NETWORK_ERROR); }
   const data = await res.json().catch(() => null);
   if (!res.ok) {
     if (res.status === 401) throw new Error('Your Claude key was not accepted. Check it in Settings.');
@@ -463,6 +592,73 @@ async function lookUpClaude(word, key) {
   if (data?.stop_reason === 'refusal') throw new Error(REFUSED);
   const text = (data?.content || []).filter(b => b.type === 'text').map(b => b.text).join('');
   try { return JSON.parse(text); } catch { throw new Error(READ_ERROR); }
+}
+
+// ---------- Learning (spaced repetition) ----------
+const DAY = 86400000;
+const startOfDay = t => { const d = new Date(t); d.setHours(0, 0, 0, 0); return d.getTime(); };
+const dayKey = (d = new Date()) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+const level = e => !e.seen ? 'New' : (e.ivl || 0) >= 7 ? 'Known' : 'Learning';
+const LEVEL_CLASS = { New: 'lv-new', Learning: 'lv-learn', Known: 'lv-known' };
+const isDue = (e, now = Date.now()) => (e.seen || 0) > 0 && (e.due || 0) <= now;
+const isTricky = e => !!e.tricky || (e.lapses || 0) >= 2 || ((e.qSeen || 0) >= 3 && (e.qRight || 0) / e.qSeen < 0.7);
+
+// Grades: 0 Forgot, 1 Hard, 2 Good, 3 Easy. A simple version of the SM-2 method used by flashcard apps.
+function schedule(e, g) {
+  let ivl = e.ivl || 0, ease = e.ease || 2.5, reps = e.reps || 0, lapses = e.lapses || 0;
+  const now = Date.now();
+  if (g === 0) return { ivl: 0, ease: Math.max(1.3, ease - 0.2), reps: 0, lapses: lapses + 1, due: now + 60000 };
+  if (g === 1) { ivl = ivl < 1 ? 1 : Math.max(ivl + 1, Math.round(ivl * 1.2)); ease = Math.max(1.3, ease - 0.15); }
+  else if (g === 2) { ivl = ivl < 1 ? (reps ? 3 : 2) : Math.max(ivl + 1, Math.round(ivl * ease)); }
+  else { ivl = ivl < 1 ? 4 : Math.max(ivl + 2, Math.round(ivl * ease * 1.3)); ease += 0.15; }
+  return { ivl, ease, reps: reps + 1, lapses, due: startOfDay(now) + ivl * DAY };
+}
+function whenText(days) {
+  if (days <= 0) return 'in 1 min';
+  if (days === 1) return 'tomorrow';
+  if (days < 30) return `in ${days} days`;
+  const m = Math.round(days / 30);
+  return m === 1 ? 'in 1 month' : `in ${m} months`;
+}
+function nextReviewText(e) {
+  if (!e.seen) return 'Not practised yet';
+  const days = Math.round((startOfDay(e.due || 0) - startOfDay(Date.now())) / DAY);
+  if (days <= 0) return 'Due for review now';
+  return 'Next review ' + whenText(days);
+}
+function applyGrade(e, g) {
+  Object.assign(e, schedule(e, g));
+  e.seen = (e.seen || 0) + 1;
+  if (g > 0) e.right = (e.right || 0) + 1;
+  e.last = Date.now();
+  e.updated = Date.now();
+}
+
+// Daily activity, for the goal ring, streak and weekly chart.
+let stats = { days: {} };
+const GOAL_STORAGE = 'myDictionary.goal';
+const getGoal = () => Number(lsGet(GOAL_STORAGE)) || 20;
+const todayCount = () => stats.days[dayKey()] || 0;
+function bumpToday(n = 1) {
+  const k = dayKey();
+  stats.days[k] = (stats.days[k] || 0) + n;
+  if (store.db) store.set('stats', stats).catch(() => {});
+  syncStats();
+}
+function streak() {
+  const d = new Date();
+  if (!stats.days[dayKey(d)]) d.setDate(d.getDate() - 1);
+  let n = 0;
+  while (stats.days[dayKey(d)]) { n++; d.setDate(d.getDate() - 1); }
+  return n;
+}
+function wordOfTheDay() {
+  if (!entries.length) return null;
+  let h = 0;
+  for (const c of dayKey()) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+  const learning = entries.filter(e => level(e) !== 'Known');
+  const list = (learning.length ? learning : entries).slice().sort((a, b) => a.norm.localeCompare(b.norm));
+  return list[h % list.length];
 }
 
 // ---------- Table parsing (CSV, tab-separated, Markdown) ----------
@@ -517,7 +713,7 @@ function headerMap(row) {
   const cells = row.map(c => norm(c));
   const isWord = c => c === 'word' || c.startsWith('word ') || c === 'english';
   if (!cells.some(isWord)) return null;
-  const m = { word: 0, bangla: 1, explanation: 2, exampleEN: 3, exampleBN: 4, partOfSpeech: null, pronunciation: null };
+  const m = { word: 0, bangla: 1, explanation: 2, exampleEN: 3, exampleBN: 4, partOfSpeech: null, pronunciation: null, synonyms: null, antonyms: null, memoryTip: null };
   cells.forEach((c, i) => {
     if (c.includes('example')) {
       if (/bn|bangla|bengali|বাংলা/.test(c)) m.exampleBN = i; else m.exampleEN = i;
@@ -526,6 +722,9 @@ function headerMap(row) {
     else if (/explanation|meaning|definition/.test(c)) m.explanation = i;
     else if (c.includes('part of speech') || c === 'pos' || c === 'type') m.partOfSpeech = i;
     else if (c.includes('pronunciation') || c === 'ipa') m.pronunciation = i;
+    else if (/synonym|similar/.test(c)) m.synonyms = i;
+    else if (/antonym|opposite/.test(c)) m.antonyms = i;
+    else if (/memory|tip|mnemonic/.test(c)) m.memoryTip = i;
   });
   return m;
 }
@@ -535,7 +734,7 @@ function importText(text) {
   if (!rows.length) throw new Error('No words were found. Make sure the first column is the English word.');
   let map = headerMap(rows[0]);
   if (map) rows.shift();
-  else map = { word: 0, bangla: 1, explanation: 2, exampleEN: 3, exampleBN: 4, partOfSpeech: null, pronunciation: null };
+  else map = { word: 0, bangla: 1, explanation: 2, exampleEN: 3, exampleBN: 4, partOfSpeech: null, pronunciation: null, synonyms: null, antonyms: null, memoryTip: null };
 
   const seen = new Set(entries.map(e => e.norm));
   const result = { added: 0, duplicates: 0, blank: 0, items: [] };
@@ -543,7 +742,7 @@ function importText(text) {
   rows.forEach((row, i) => {
     const cell = idx => (idx == null || idx >= row.length) ? '' : row[idx];
     const d = {};
-    for (const f of FIELD_NAMES) d[f] = cell(map[f]);
+    for (const f of ENTRY_FIELDS) d[f] = cell(map[f]);
     const k = norm(d.word);
     if (!k) { result.blank++; return; }
     if (seen.has(k)) { result.duplicates++; return; }
@@ -568,9 +767,9 @@ function importSummary(r) {
 // ---------- CSV export ----------
 function toCSV() {
   const q = v => /[",\n\r]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v;
-  const lines = ['Word,Bangla,Explanation (EN),Example (EN),Example (BN),Part of speech,Pronunciation'];
+  const lines = ['Word,Bangla,Explanation (EN),Example (EN),Example (BN),Part of speech,Pronunciation,Synonyms,Antonyms,Memory tip'];
   [...entries].sort((a, b) => a.norm.localeCompare(b.norm)).forEach(e => {
-    lines.push([e.word, e.bangla, e.explanation, e.exampleEN, e.exampleBN, e.partOfSpeech, e.pronunciation].map(q).join(','));
+    lines.push([e.word, e.bangla, e.explanation, e.exampleEN, e.exampleBN, e.partOfSpeech, e.pronunciation, e.synonyms || '', e.antonyms || '', e.memoryTip || ''].map(q).join(','));
   });
   return '﻿' + lines.join('\r\n') + '\r\n';
 }
@@ -637,12 +836,16 @@ function closeSheet() {
 $('#sheet').addEventListener('click', e => { if (e.target.id === 'sheet') closeSheet(); });
 
 // ---------- Words list ----------
-const state = { view: 'words', sort: 'az', starred: false, query: '', reviewStarred: false, reviewId: null, revealed: false };
+const state = { view: 'words', sort: 'az', starred: false, learning: false, query: '', wotdRevealed: false };
+const firstLetter = e => { const c = (e.norm || '').charAt(0).toUpperCase(); return c >= 'A' && c <= 'Z' ? c : '#'; };
+const levelBadge = e => { const l = level(e); return `<span class="lv ${LEVEL_CLASS[l]}">${l}</span>`; };
 
 function filtered() {
   const q = state.query.trim();
   const k = norm(q);
-  let list = state.starred ? entries.filter(e => e.fav) : entries.slice();
+  let list = entries.slice();
+  if (state.starred) list = list.filter(e => e.fav);
+  if (state.learning) list = list.filter(e => level(e) !== 'Known');
   if (q) {
     list = list.filter(e => e.norm.includes(k) || e.bangla.toLowerCase().includes(k) || e.explanation.toLowerCase().includes(k));
     const rank = e => e.norm === k ? 0 : e.norm.startsWith(k) ? 1 : e.norm.includes(k) ? 2 : 3;
@@ -655,30 +858,99 @@ function filtered() {
   return list;
 }
 
+const rowHTML = e => `
+  <button class="row word-row" data-id="${e.id}">
+    <div class="wr-main">
+      <div class="w">${esc(e.word)}${e.partOfSpeech ? `<span class="pos">${esc(e.partOfSpeech)}</span>` : ''}${e.fav ? '<span class="star">★</span>' : ''}</div>
+      ${e.bangla ? `<div class="bn">${esc(e.bangla)}</div>` : ''}
+    </div>
+    ${levelBadge(e)}
+  </button>`;
+
+function wotdHTML() {
+  const e = wordOfTheDay();
+  if (!e) return '';
+  const tag = isDue(e) ? 'Due for review' : level(e) === 'New' ? 'New word' : level(e);
+  return `<button class="wotd" id="wotd" data-wotd="${e.id}">
+    <div class="wotd-top"><span>Word of the day</span><span class="wotd-tag">${tag}</span></div>
+    <div class="wotd-word">${esc(e.word)}</div>
+    ${state.wotdRevealed
+      ? `<div class="wotd-bn">${esc(e.bangla)}</div><div class="wotd-hint">Tap again to open it</div>`
+      : `<div class="wotd-hint">Do you remember what it means? Tap to check.</div>`}
+  </button>`;
+}
+
 function renderWords() {
   const q = state.query.trim();
   const list = filtered();
   const wrap = $('#list-wrap');
   $('#count').textContent = entries.length ? `${entries.length} word${entries.length === 1 ? '' : 's'}` : '';
+  const grouped = !q && state.sort === 'az' && list.length > 0;
   let html = '';
+  if (!q && entries.length) html += wotdHTML();
   if (q && !findWord(q)) {
     html += `<div class="group"><button class="row ai-row" data-ai="${esc(q)}">✨ Look up “${esc(q)}” with AI</button></div>`;
   }
   if (!entries.length) {
     html += `<div class="empty"><h2>No words yet</h2><p>Search for a word above and tap “Look up with AI”, or import the words you already have.</p><button class="btn" data-action="import">Import words</button></div>`;
   } else if (!list.length && !q) {
-    html += `<div class="empty"><h2>No starred words</h2><p>Open a word and tap ☆ Star to add it here.</p></div>`;
+    html += `<div class="empty"><h2>Nothing here</h2><p>${state.starred ? 'Open a word and tap ☆ Star to add it here.' : 'Every word in this view is already known. Well done!'}</p></div>`;
+  } else if (grouped) {
+    let letter = null, open = false;
+    for (const e of list) {
+      const L = firstLetter(e);
+      if (L !== letter) {
+        if (open) html += '</div>';
+        const n = list.filter(x => firstLetter(x) === L).length;
+        html += `<div class="letter" id="L-${L === '#' ? 'num' : L}"><span>${L}</span><span class="letter-n">${n}</span></div><div class="group">`;
+        letter = L; open = true;
+      }
+      html += rowHTML(e);
+    }
+    if (open) html += '</div>';
   } else if (list.length) {
-    html += '<div class="group">' + list.map(e => `
-      <button class="row" data-id="${e.id}">
-        <div class="w">${esc(e.word)}${e.partOfSpeech ? `<span class="pos">${esc(e.partOfSpeech)}</span>` : ''}${e.fav ? '<span class="star">★</span>' : ''}</div>
-        ${e.bangla ? `<div class="bn">${esc(e.bangla)}</div>` : ''}
-      </button>`).join('') + '</div>';
+    html += '<div class="group">' + list.map(rowHTML).join('') + '</div>';
   }
   wrap.innerHTML = html;
+  $('#view-words').classList.toggle('with-az', grouped);
+  renderAZ(grouped ? new Set(list.map(firstLetter)) : null);
 }
 
+// A to Z jump strip on the right edge.
+function renderAZ(have) {
+  const az = $('#az');
+  if (!have || state.view !== 'words') { az.classList.add('hidden'); return; }
+  const letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').concat(have.has('#') ? ['#'] : []);
+  az.innerHTML = letters.map(L => `<span data-l="${L}" class="${have.has(L) ? '' : 'off'}">${L}</span>`).join('');
+  az.classList.remove('hidden');
+}
+function jumpTo(L) {
+  const order = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ#';
+  for (let i = order.indexOf(L); i < order.length; i++) {
+    const el = document.getElementById('L-' + (order[i] === '#' ? 'num' : order[i]));
+    if (el) {
+      // Measure from the list under the heading: a heading that is already stuck reports the wrong place.
+      const next = el.nextElementSibling;
+      const top = next.getBoundingClientRect().top + window.scrollY - el.offsetHeight - (parseFloat(getComputedStyle(el).top) || 0);
+      window.scrollTo(0, Math.max(0, top));
+      return;
+    }
+  }
+}
+(() => {
+  const az = $('#az');
+  const pick = (x, y) => { const el = document.elementFromPoint(x, y); if (el && el.dataset && el.dataset.l) jumpTo(el.dataset.l); };
+  az.addEventListener('click', e => { if (e.target.dataset.l) jumpTo(e.target.dataset.l); });
+  az.addEventListener('touchstart', e => { const t = e.touches[0]; pick(t.clientX, t.clientY); }, { passive: true });
+  az.addEventListener('touchmove', e => { e.preventDefault(); const t = e.touches[0]; pick(t.clientX, t.clientY); }, { passive: false });
+})();
+
 $('#list-wrap').addEventListener('click', e => {
+  const w = e.target.closest('[data-wotd]');
+  if (w) {
+    if (!state.wotdRevealed) { state.wotdRevealed = true; renderWords(); } else openDetail(w.dataset.wotd);
+    return;
+  }
   const row = e.target.closest('[data-id]');
   if (row) return openDetail(row.dataset.id);
   const ai = e.target.closest('[data-ai]');
@@ -705,19 +977,31 @@ $('#chip-star').addEventListener('click', () => {
   $('#chip-star').classList.toggle('on', state.starred);
   renderWords();
 });
+$('#chip-learn').addEventListener('click', () => {
+  state.learning = !state.learning;
+  $('#chip-learn').classList.toggle('on', state.learning);
+  renderWords();
+});
 $('#btn-add').addEventListener('click', () => {
   const q = state.query.trim();
   openForm(null, q && !findWord(q) ? q : '');
 });
 
-// ---------- Word detail ----------
+// ---------- Word page ----------
+const splitList = s => clean(s).split(/\s*[,;]\s*/).filter(Boolean);
+const sayBtn = (text, lang) => `<button class="say" data-say="${esc(text)}" data-lang="${lang}" aria-label="Read aloud">${SPEAKER}</button>`;
+
 function openDetail(id) {
   const e = byId(id);
   if (!e) return;
-  const sayBtn = (text, lang) => `<button class="say" data-say="${esc(text)}" data-lang="${lang}" aria-label="Read aloud">${SPEAKER}</button>`;
   const field = (label, val, lang, cls = '') => val ? `
     <div class="dfield"><div><div class="label">${label}</div><div class="val ${cls}">${esc(val)}</div></div>${lang ? sayBtn(val, lang) : ''}</div>` : '';
   const meta = [e.partOfSpeech, e.pronunciation].filter(Boolean).map(esc).join('  ·  ');
+  const lv = level(e);
+  const filled = lv === 'New' ? 0 : Math.min(5, (e.reps || 0) + (lv === 'Known' ? 1 : 0));
+  const bars = [0, 1, 2, 3, 4].map(i => `<i class="${i < filled ? 'on' : ''}"></i>`).join('');
+  const syn = splitList(e.synonyms), ant = splitList(e.antonyms);
+  const hasExtras = syn.length || ant.length || e.memoryTip;
   openSheet({
     left: 'Close',
     right: 'Edit',
@@ -725,26 +1009,46 @@ function openDetail(id) {
     html: `
       <div class="detail-word"><h2>${esc(e.word)}</h2>${sayBtn(e.word, 'en-GB')}</div>
       ${meta ? `<p class="meta">${meta}</p>` : ''}
+      <div class="mastery">
+        <div class="mastery-top"><span class="lv-text ${LEVEL_CLASS[lv]}">${lv}</span><span>${nextReviewText(e)}</span></div>
+        <div class="bars">${bars}</div>
+        <div class="mastery-foot">${e.seen ? `Remembered ${e.right || 0} of ${e.seen} time${e.seen === 1 ? '' : 's'}` : 'Practise it in Learn to start tracking'}${isTricky(e) ? ' · <b>Tricky word</b>' : ''}</div>
+      </div>
       ${field('Bangla', e.bangla, 'bn-BD', 'big')}
       ${field('Explanation (EN)', e.explanation, null)}
       ${field('Example (EN)', e.exampleEN, 'en-GB', 'it')}
       ${field('Example (BN)', e.exampleBN, 'bn-BD')}
+      <div class="panel" id="d-extras">
+        ${hasExtras ? `
+          ${syn.length || ant.length ? `<div class="label">Similar and opposite</div><div class="tags">${syn.map(s => `<span class="tag syn">${esc(s)}</span>`).join('')}${ant.map(s => `<span class="tag ant">opposite: ${esc(s)}</span>`).join('')}</div>` : ''}
+          ${e.memoryTip ? `<div class="tip"><b>Memory tip:</b> ${esc(e.memoryTip)}</div>` : ''}`
+        : `<button class="btn block soft" id="d-get-extras">✨ Add similar words and a memory tip</button><div class="status" id="d-extras-status"></div>`}
+      </div>
+      <div class="panel">
+        <div class="label">Use it in your own sentence</div>
+        <textarea id="d-sentence" class="sentence" rows="2" placeholder="Write a sentence with “${esc(e.word)}”">${esc(e.mySentence || '')}</textarea>
+        <button class="btn block" id="d-check">Check my sentence with AI</button>
+        <div id="d-feedback">${feedbackHTML(e)}</div>
+      </div>
       <div class="actions">
         <button class="btn soft" id="d-star">${e.fav ? '★ Starred' : '☆ Star'}</button>
-        <button class="btn soft danger" id="d-del">Delete</button>
+        <button class="btn soft warn" id="d-tricky">${e.tricky ? '✓ Tricky' : 'Mark as tricky'}</button>
+      </div>
+      <div class="actions" style="margin-top:0">
+        <button class="btn soft danger" id="d-del">Delete word</button>
       </div>
       <p class="meta" style="text-align:center;font-size:13px">Added ${new Date(e.added).toLocaleDateString()}</p>`,
-    mount(body) {
+    mount(body, token) {
       body.addEventListener('click', ev => {
         const s = ev.target.closest('[data-say]');
         if (s) say(s.dataset.say, s.dataset.lang);
       });
-      $('#d-star', body).onclick = async () => {
-        e.fav = !e.fav;
-        e.updated = Date.now();
-        $('#d-star', body).textContent = e.fav ? '★ Starred' : '☆ Star';
-        await persist(); renderAll(); syncPush([e]);
-      };
+      const grow = t => { t.style.height = 'auto'; t.style.height = t.scrollHeight + 'px'; };
+      const ta = $('#d-sentence', body);
+      grow(ta); ta.addEventListener('input', () => grow(ta));
+      const save = async () => { e.updated = Date.now(); await persist(); renderAll(); syncPush([e]); };
+      $('#d-star', body).onclick = async () => { e.fav = !e.fav; $('#d-star', body).textContent = e.fav ? '★ Starred' : '☆ Star'; await save(); };
+      $('#d-tricky', body).onclick = async () => { e.tricky = !e.tricky; $('#d-tricky', body).textContent = e.tricky ? '✓ Tricky' : 'Mark as tricky'; await save(); };
       $('#d-del', body).onclick = async () => {
         if (!(await ask(`Delete “${e.word}”?`))) return;
         entries = entries.filter(x => x.id !== e.id);
@@ -752,8 +1056,51 @@ function openDetail(id) {
         await persist(); renderAll(); closeSheet(); syncPushDeletes([e.id]);
         toast('Deleted');
       };
+      const getExtras = $('#d-get-extras', body);
+      if (getExtras) getExtras.onclick = async () => {
+        const st = $('#d-extras-status', body);
+        getExtras.disabled = true;
+        st.className = 'status'; st.innerHTML = '<span class="spinner"></span>Asking the AI…';
+        try {
+          Object.assign(e, await lookUpExtras(e));
+          await save();
+          if (sheet.token === token) openDetail(e.id);
+        } catch (err) {
+          if (sheet.token !== token) return;
+          st.textContent = err.message; st.className = 'status err'; getExtras.disabled = false;
+        }
+      };
+      $('#d-check', body).onclick = async () => {
+        const sentence = clean(ta.value);
+        const out = $('#d-feedback', body);
+        if (!sentence) { toast('Write a sentence first.'); return; }
+        const btn = $('#d-check', body);
+        btn.disabled = true;
+        out.innerHTML = '<div class="status"><span class="spinner"></span>Checking…</div>';
+        try {
+          const r = await checkSentence(e, sentence);
+          e.mySentence = sentence;
+          e.feedback = clean(r.feedback);
+          e.improved = norm(r.improved) === norm(sentence) ? '' : clean(r.improved);
+          e.sentenceOk = r.correct === 'yes';
+          await save();
+          if (sheet.token === token) out.innerHTML = feedbackHTML(e);
+        } catch (err) {
+          if (sheet.token === token) out.innerHTML = `<div class="status err">${esc(err.message)}</div>`;
+        } finally {
+          if (sheet.token === token) btn.disabled = false;
+        }
+      };
     },
   });
+}
+
+function feedbackHTML(e) {
+  if (!e.feedback) return '';
+  return `<div class="feedback ${e.sentenceOk === false ? 'bad' : ''}">
+    <b>${e.sentenceOk === false ? 'Not quite' : 'AI feedback'}:</b> ${esc(e.feedback)}
+    ${e.improved ? `<div class="improved">Better: “${esc(e.improved)}”</div>` : ''}
+  </div>`;
 }
 
 // ---------- Add / edit ----------
@@ -778,6 +1125,9 @@ function openForm(existing, initialWord = '') {
         ${area('exampleBN', 'Example (BN)', 'বাংলা উদাহরণ', 2)}
         ${input('partOfSpeech', 'Part of speech (optional)', 'e.g. adjective', 'autocapitalize="off"')}
         ${input('pronunciation', 'Pronunciation (optional)', 'e.g. /ˈmʌzi/', 'autocapitalize="off" autocorrect="off" spellcheck="false"')}
+        ${input('synonyms', 'Similar words (optional)', 'e.g. groggy, foggy', 'autocapitalize="off"')}
+        ${input('antonyms', 'Opposites (optional)', 'e.g. alert', 'autocapitalize="off"')}
+        ${area('memoryTip', 'Memory tip (optional)', 'A trick to remember it', 2)}
       </form>`,
     mount(body, token) {
       const form = $('#entry-form', body);
@@ -808,7 +1158,7 @@ async function aiFill(form, token) {
   try {
     const out = await lookUp(word);
     if (sheet.token !== token) return; // panel was closed meanwhile
-    for (const f of FIELD_NAMES) if (form.elements[f]) form.elements[f].value = clean(out[f]);
+    for (const f of ENTRY_FIELDS) if (form.elements[f]) form.elements[f].value = clean(out[f]);
     $$('textarea', form).forEach(t => { t.style.height = 'auto'; t.style.height = t.scrollHeight + 'px'; });
     status.textContent = 'Check the details, then tap Save.';
   } catch (e) {
@@ -823,14 +1173,14 @@ async function aiFill(form, token) {
 async function saveForm(existing) {
   const form = $('#entry-form');
   const d = {};
-  for (const f of FIELD_NAMES) d[f] = form.elements[f].value;
+  for (const f of ENTRY_FIELDS) d[f] = form.elements[f].value;
   if (!clean(d.word)) { toast('Type a word first.'); return; }
   const dup = findWord(d.word);
   if (dup && dup !== existing) { toast(`“${clean(d.word)}” is already in your dictionary.`); return; }
   const e = makeEntry(d);
   const oldId = existing ? existing.id : null;
   if (existing) {
-    // Renaming a word gives it a new id, so the old one is marked deleted everywhere.
+    // Learning progress is kept. Renaming a word gives it a new id, so the old one is marked deleted everywhere.
     Object.assign(existing, e, { fav: existing.fav, added: existing.added });
     if (oldId !== e.id) tombs[oldId] = Date.now();
   } else {
@@ -898,41 +1248,270 @@ function openImport() {
   });
 }
 
-// ---------- Review (flashcards) ----------
-function reviewPool() { return state.reviewStarred ? entries.filter(e => e.fav) : entries; }
-function nextCard() {
-  const pool = reviewPool();
-  const others = pool.filter(e => e.id !== state.reviewId);
-  const pick = others[Math.floor(Math.random() * others.length)] || pool[0];
-  state.reviewId = pick ? pick.id : null;
-  state.revealed = false;
+// ---------- Learn tab ----------
+function reviewPlan() {
+  const now = Date.now();
+  const due = entries.filter(e => isDue(e, now)).sort((a, b) => (a.due || 0) - (b.due || 0));
+  const goal = getGoal();
+  const room = Math.max(0, Math.min(10, goal - todayCount() - due.length));
+  const fresh = entries.filter(e => !e.seen).sort((a, b) => a.added - b.added).slice(0, room);
+  return { due, fresh };
 }
-function renderReview() {
-  $('#review-star').textContent = state.reviewStarred ? '★' : '☆';
-  const pool = reviewPool();
-  let e = byId(state.reviewId);
-  if (!e || !pool.includes(e)) { nextCard(); e = byId(state.reviewId); }
-  const wrap = $('#review-wrap');
-  if (!e) {
-    wrap.innerHTML = `<div class="empty"><h2>Nothing to review</h2><p>${state.reviewStarred ? 'Star some words to review them here.' : 'Add some words first.'}</p></div>`;
+
+function renderLearn() {
+  const wrap = $('#learn-wrap');
+  if (!entries.length) {
+    wrap.innerHTML = `<div class="empty"><h2>Nothing to learn yet</h2><p>Add or import some words first, then come back here to practise.</p></div>`;
     return;
   }
+  const goal = getGoal(), done = todayCount(), st = streak();
+  const pct = Math.min(1, done / goal);
+  const C = 2 * Math.PI * 40;
+  const { due, fresh } = reviewPlan();
+  const total = due.length + fresh.length;
+  const counts = { Known: 0, Learning: 0, New: 0 };
+  entries.forEach(e => counts[level(e)]++);
+  const tricky = entries.filter(isTricky).length;
+  const days = [...Array(7)].map((_, i) => { const d = new Date(); d.setDate(d.getDate() - 6 + i); return { l: 'SMTWTFS'[d.getDay()], n: stats.days[dayKey(d)] || 0, today: i === 6 }; });
+  const max = Math.max(5, ...days.map(d => d.n));
+  const weekTotal = days.reduce((a, d) => a + d.n, 0);
+  const left = Math.max(0, goal - done);
   wrap.innerHTML = `
-    <div class="card" id="card">
+    <div class="goal-card">
+      <svg width="88" height="88" viewBox="0 0 96 96" role="img" aria-label="Today: ${done} of ${goal} reviews">
+        <circle cx="48" cy="48" r="40" fill="none" stroke="var(--accent-soft)" stroke-width="10"/>
+        <circle cx="48" cy="48" r="40" fill="none" stroke="var(--accent)" stroke-width="10" stroke-linecap="round" stroke-dasharray="${(pct * C).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 48 48)"/>
+        <text x="48" y="47" text-anchor="middle" font-size="22" font-weight="800" fill="currentColor">${done}</text>
+        <text x="48" y="63" text-anchor="middle" font-size="11" fill="var(--muted)">of ${goal} today</text>
+      </svg>
+      <div class="goal-text">
+        <div class="pos">Daily goal</div>
+        <div class="goal-big">${left ? `${left} to go today` : 'Goal reached today!'}</div>
+        <div class="streak">${st ? `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px"><path d="M12 3c1 4 5 5 5 10a5 5 0 0 1-10 0c0-3 2-4 2-7 1.5 1 3 2 3 4"/></svg> ${st}-day streak` : 'Practise today to start a streak'}</div>
+      </div>
+    </div>
+    ${total
+      ? `<button class="start-btn" id="start-review"><b>Start today's review</b><span>${due.length} due · ${fresh.length} new · about ${Math.max(1, Math.round(total * 0.35))} min</span></button>`
+      : `<button class="start-btn soft" id="start-extra"><b>All done for today</b><span>Tap to practise 10 more words anyway</span></button>`}
+    <div class="stat-grid">
+      <div><b class="lv-text lv-known">${counts.Known}</b><span>Known</span></div>
+      <div><b class="lv-text lv-learn">${counts.Learning}</b><span>Learning</span></div>
+      <div><b class="lv-text lv-new">${counts.New}</b><span>New</span></div>
+    </div>
+    <div class="group-title">Practise another way</div>
+    <div class="group">
+      ${[
+        ['BN', 'Bangla to English', 'See the Bangla, pick the English word', 'bn2en'],
+        ['EN', 'English to Bangla', 'See the word, pick the right meaning', 'en2bn'],
+        ['___', 'Fill the gap', 'Complete the example sentences', 'gap'],
+        ['!', 'Tricky words', tricky ? `${tricky} word${tricky === 1 ? '' : 's'} you often get wrong` : 'Words you miss will collect here', 'tricky'],
+      ].map(([tag, t, sub, mode]) => `
+        <button class="row mode-row" data-quiz="${mode}">
+          <span class="mode-tag">${tag}</span>
+          <span class="mode-text"><b>${t}</b><span>${sub}</span></span>
+          <span class="chev" aria-hidden="true">›</span>
+        </button>`).join('')}
+    </div>
+    <div class="week">
+      <div class="week-top"><span>Last 7 days</span><span>${weekTotal} review${weekTotal === 1 ? '' : 's'}</span></div>
+      <div class="week-bars">${days.map(d => `<div><i style="height:${Math.max(3, d.n / max * 40)}px" class="${d.today ? 'today' : ''}"></i><span>${d.l}</span></div>`).join('')}</div>
+    </div>`;
+  const start = $('#start-review');
+  if (start) start.onclick = () => startSession([...due, ...fresh].map(e => e.id));
+  const extra = $('#start-extra');
+  if (extra) extra.onclick = () => {
+    const pool = entries.slice().sort(() => Math.random() - 0.5).slice(0, 10);
+    startSession(pool.map(e => e.id));
+  };
+  $$('[data-quiz]', wrap).forEach(b => b.onclick = () => startQuiz(b.dataset.quiz));
+}
+
+// ---------- Flashcard session ----------
+let session = null;
+const GRADES = [['Forgot', 'g-forgot'], ['Hard', 'g-hard'], ['Good', 'g-good'], ['Easy', 'g-easy']];
+
+function startSession(ids) {
+  if (!ids.length) { toast('No words to review right now.'); return; }
+  session = { queue: ids.slice(), pos: 0, revealed: false, total: ids.length, again: new Set(), tally: [0, 0, 0, 0] };
+  openSheet({ title: 'Review', left: 'Close', onLeft: endSession, html: '<div id="card-wrap"></div>', mount: () => renderCard() });
+}
+function endSession() { session = null; closeSheet(); renderAll(); }
+
+function renderCard() {
+  const wrap = $('#card-wrap');
+  if (!wrap || !session) return;
+  if (session.pos >= session.queue.length) {
+    const [f, h, g, ez] = session.tally;
+    wrap.innerHTML = `
+      <div class="card done-card">
+        <div class="cw">Well done!</div>
+        <p>You reviewed ${session.total} word${session.total === 1 ? '' : 's'}.</p>
+        <div class="tally"><span class="g-forgot">${f} forgot</span><span class="g-hard">${h} hard</span><span class="g-good">${g} good</span><span class="g-easy">${ez} easy</span></div>
+        <p class="pos">Words you forgot will come back soon. The rest return just before you would forget them.</p>
+      </div>
+      <button class="btn block" id="session-done">Done</button>`;
+    $('#session-done').onclick = endSession;
+    return;
+  }
+  const e = byId(session.queue[session.pos]);
+  if (!e) { session.pos++; return renderCard(); }
+  const lv = level(e);
+  const progress = Math.round(session.pos / session.queue.length * 100);
+  const syn = splitList(e.synonyms);
+  wrap.innerHTML = `
+    <div class="progress"><i style="width:${progress}%"></i></div>
+    <div class="card fc">
+      <span class="lv ${LEVEL_CLASS[lv]}">${lv === 'New' ? 'New word' : `${lv} · seen ${e.seen} time${e.seen === 1 ? '' : 's'}`}</span>
       <div class="cw">${esc(e.word)}</div>
-      ${e.partOfSpeech ? `<div class="meta">${esc(e.partOfSpeech)}</div>` : ''}
-      ${state.revealed ? `
+      <div class="meta fc-meta">${[e.partOfSpeech, e.pronunciation].filter(Boolean).map(esc).join(' · ')} ${sayBtn(e.word, 'en-GB')}</div>
+      ${session.revealed ? `
         <hr>
         <div class="cbn">${esc(e.bangla)}</div>
         <div>${esc(e.explanation)}</div>
-        ${e.exampleEN ? `<div class="cex">${esc(e.exampleEN)}</div>` : ''}` : '<div class="tap">Tap to reveal</div>'}
+        ${e.exampleEN ? `<div class="cex">“${esc(e.exampleEN)}”</div>` : ''}
+        ${e.exampleBN ? `<div class="cex bn-ex">${esc(e.exampleBN)}</div>` : ''}
+        ${syn.length ? `<div class="pos">Similar: ${esc(syn.join(', '))}</div>` : ''}
+        ${e.memoryTip ? `<div class="tip"><b>Memory tip:</b> ${esc(e.memoryTip)}</div>` : ''}`
+      : `<div class="tap">Think of the meaning, then tap to check</div>`}
     </div>
-    <button class="btn block" id="review-next">${state.revealed ? 'Next word' : 'Show meaning'}</button>`;
-  const reveal = () => { if (state.revealed) { nextCard(); } else state.revealed = true; renderReview(); };
-  $('#card').onclick = () => { if (!state.revealed) reveal(); };
-  $('#review-next').onclick = reveal;
+    ${session.revealed ? `
+      <div class="pos" style="text-align:center;margin:4px 0 8px">How well did you remember it?</div>
+      <div class="grades">${GRADES.map(([label, cls], g) => {
+        const s = schedule(e, g);
+        return `<button class="grade ${cls}" data-g="${g}"><b>${label}</b><span>${whenText(g === 0 ? 0 : s.ivl)}</span></button>`;
+      }).join('')}</div>`
+      : `<button class="btn block" id="reveal">Show answer</button>`}`;
+  wrap.onclick = ev => {
+    if (!session) return;
+    const s = ev.target.closest('[data-say]');
+    if (s) { say(s.dataset.say, s.dataset.lang); return; }
+    const gb = ev.target.closest('[data-g]');
+    if (gb) return grade(e, Number(gb.dataset.g));
+    if (!session.revealed && (ev.target.closest('.card') || ev.target.id === 'reveal')) { session.revealed = true; renderCard(); }
+  };
 }
-$('#review-star').addEventListener('click', () => { state.reviewStarred = !state.reviewStarred; nextCard(); renderReview(); });
+
+async function grade(e, g) {
+  applyGrade(e, g);
+  session.tally[g]++;
+  // A forgotten word comes back once more at the end of this session.
+  if (g === 0 && !session.again.has(e.id)) { session.again.add(e.id); session.queue.push(e.id); session.total = session.queue.length; }
+  bumpToday();
+  session.pos++;
+  session.revealed = false;
+  renderCard();
+  await persist();
+  syncPush([e]);
+}
+
+// ---------- Quizzes ----------
+let quiz = null;
+const shuffle = a => { const b = a.slice(); for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
+const firstBangla = e => clean(e.bangla.split('/')[0]);
+const escRe = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+function gapFor(e) {
+  if (!e.exampleEN) return null;
+  const w = e.norm;
+  const stem = w.includes(' ') || w.length <= 4 ? w : w.slice(0, Math.max(4, w.length - 2));
+  const m = e.exampleEN.match(new RegExp(`\\b(${escRe(stem)}[a-z]*)`, 'i'));
+  if (!m) return null;
+  return { before: e.exampleEN.slice(0, m.index), answer: m[1], after: e.exampleEN.slice(m.index + m[1].length) };
+}
+
+function buildQuestion(e, type) {
+  if (type === 'gap') {
+    const g = gapFor(e);
+    return g ? { type, e, ...g } : null;
+  }
+  const others = shuffle(entries.filter(x => x !== e && x.bangla && firstBangla(x) !== firstBangla(e))).slice(0, 3);
+  if (others.length < 3) return null;
+  const opts = shuffle([e, ...others]);
+  return { type, e, opts: opts.map(o => ({ id: o.id, text: type === 'bn2en' ? o.word : firstBangla(o) })) };
+}
+
+function startQuiz(mode) {
+  const usable = entries.filter(e => e.bangla);
+  if (usable.length < 4) { toast('Add at least 4 words to use quizzes.'); return; }
+  let pool = mode === 'tricky' ? entries.filter(isTricky) : usable;
+  if (mode === 'tricky' && !pool.length) { toast('No tricky words yet. Words you get wrong will appear here.'); return; }
+  if (mode === 'gap') pool = pool.filter(gapFor);
+  if (!pool.length) { toast('None of your examples contain their word yet, so there are no gaps to fill.'); return; }
+  // Prefer words that are not yet known.
+  pool = shuffle(pool).sort((a, b) => (level(a) === 'Known') - (level(b) === 'Known'));
+  const types = mode === 'tricky' ? ['bn2en', 'en2bn', 'gap'] : [mode];
+  const qs = [];
+  for (const e of pool) {
+    if (qs.length >= 10) break;
+    const q = buildQuestion(e, types[qs.length % types.length]) || buildQuestion(e, 'bn2en');
+    if (q) qs.push(q);
+  }
+  const titles = { bn2en: 'Bangla to English', en2bn: 'English to Bangla', gap: 'Fill the gap', tricky: 'Tricky words' };
+  quiz = { qs, pos: 0, score: 0, answered: false, missed: [], title: titles[mode] };
+  openSheet({ title: titles[mode], left: 'Close', onLeft: () => { quiz = null; closeSheet(); renderAll(); }, html: '<div id="quiz-wrap"></div>', mount: () => renderQuiz() });
+}
+
+function renderQuiz() {
+  const wrap = $('#quiz-wrap');
+  if (!wrap || !quiz) return;
+  if (quiz.pos >= quiz.qs.length) {
+    wrap.innerHTML = `
+      <div class="card done-card">
+        <div class="cw">${quiz.score} / ${quiz.qs.length}</div>
+        <p>${quiz.score === quiz.qs.length ? 'Perfect score!' : quiz.score >= quiz.qs.length * 0.7 ? 'Great work!' : 'Good practice. Keep going!'}</p>
+        ${quiz.missed.length ? `<div class="pos">Words to look at again:</div><div class="tags" style="justify-content:center">${quiz.missed.map(e => `<button class="tag syn" data-open="${e.id}">${esc(e.word)}</button>`).join('')}</div>` : ''}
+      </div>
+      <button class="btn block" id="quiz-done">Done</button>`;
+    $('#quiz-done').onclick = () => { quiz = null; closeSheet(); renderAll(); };
+    $$('[data-open]', wrap).forEach(b => b.onclick = () => { quiz = null; openDetail(b.dataset.open); });
+    return;
+  }
+  const q = quiz.qs[quiz.pos];
+  const e = q.e;
+  const progress = Math.round(quiz.pos / quiz.qs.length * 100);
+  let body = '';
+  if (q.type === 'gap') {
+    body = `
+      <div class="q-kind">Fill the gap</div>
+      <div class="gap-text">${esc(q.before)}<span class="gap">${quiz.answered ? esc(q.answer) : '&nbsp;'}</span>${esc(q.after)}</div>
+      <div class="pos">Hint: ${esc(firstBangla(e))} · starts with “${esc(q.answer[0])}”</div>
+      <input id="gap-input" class="gap-input" placeholder="Type the word" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" ${quiz.answered ? 'disabled' : ''} value="${esc(quiz.typed || '')}">`;
+  } else {
+    body = `
+      <div class="q-kind">${q.type === 'bn2en' ? 'Which English word means' : 'What does this word mean?'}</div>
+      <div class="q-prompt ${q.type === 'bn2en' ? 'bn-big' : ''}">${esc(q.type === 'bn2en' ? e.bangla : e.word)}</div>
+      <div class="opts">${q.opts.map(o => {
+        let cls = '';
+        if (quiz.answered) cls = o.id === e.id ? 'right' : o.id === quiz.picked ? 'wrong' : 'dim';
+        return `<button class="opt ${cls}" data-opt="${o.id}" ${quiz.answered ? 'disabled' : ''}>${esc(o.text)}</button>`;
+      }).join('')}</div>`;
+  }
+  const fb = quiz.answered ? `<div class="feedback ${quiz.correct ? '' : 'bad'}"><b>${quiz.correct ? 'Correct!' : 'Not quite.'}</b> ${esc(e.word)}: ${esc(e.explanation || e.bangla)}</div>` : '';
+  wrap.innerHTML = `
+    <div class="progress"><i style="width:${progress}%"></i></div>
+    <div class="card quiz-card">${body}${fb}</div>
+    ${quiz.answered
+      ? `<button class="btn block" id="q-next">${quiz.pos + 1 < quiz.qs.length ? 'Next question' : 'See results'}</button>`
+      : q.type === 'gap' ? `<button class="btn block" id="q-check">Check</button>` : ''}`;
+  const answer = ok => {
+    quiz.answered = true; quiz.correct = ok;
+    e.qSeen = (e.qSeen || 0) + 1;
+    if (ok) { quiz.score++; e.qRight = (e.qRight || 0) + 1; } else quiz.missed.push(e);
+    e.updated = Date.now();
+    bumpToday();
+    persist(); syncPush([e]);
+    renderQuiz();
+  };
+  $$('[data-opt]', wrap).forEach(b => b.onclick = () => { quiz.picked = b.dataset.opt; answer(b.dataset.opt === e.id); });
+  const check = () => {
+    const v = norm($('#gap-input').value);
+    if (!v) { toast('Type your answer first.'); return; }
+    quiz.typed = $('#gap-input').value;
+    answer(v === norm(q.answer) || v === e.norm);
+  };
+  if ($('#q-check')) { $('#q-check').onclick = check; $('#gap-input').addEventListener('keydown', ev => { if (ev.key === 'Enter') check(); }); setTimeout(() => $('#gap-input') && $('#gap-input').focus(), 200); }
+  if ($('#q-next')) $('#q-next').onclick = () => { quiz.pos++; quiz.answered = false; quiz.picked = null; quiz.typed = ''; renderQuiz(); };
+}
 
 // ---------- Settings ----------
 function renderSettings() {
@@ -947,6 +1526,7 @@ function renderSettings() {
   $('#remove-key').classList.toggle('hidden', !has);
   if (document.activeElement !== $('#api-key')) $('#api-key').value = getKey();
   $('#model-name').textContent = currentModel();
+  $$('[data-goal]').forEach(b => b.classList.toggle('on', Number(b.dataset.goal) === getGoal()));
 }
 $('#save-key').addEventListener('click', () => {
   const v = clean($('#api-key').value);
@@ -961,6 +1541,7 @@ $('#remove-key').addEventListener('click', () => {
   renderSettings();
   toast('Key removed');
 });
+$$('[data-goal]').forEach(b => b.addEventListener('click', () => { lsSet(GOAL_STORAGE, b.dataset.goal); renderAll(); }));
 $('#set-import').addEventListener('click', openImport);
 $('#set-export').addEventListener('click', exportCSV);
 $('#delete-all').addEventListener('click', async () => {
@@ -1022,19 +1603,43 @@ async function initSync() {
   renderSync();
 }
 
-const toRemote = e => ({
-  word: e.word, bangla: e.bangla, explanation: e.explanation, exampleEN: e.exampleEN, exampleBN: e.exampleBN,
-  partOfSpeech: e.partOfSpeech, pronunciation: e.pronunciation, fav: !!e.fav, added: e.added || Date.now(), updated: e.updated || Date.now(), deleted: false,
-});
-const fromRemote = (id, r) => ({
-  id, word: clean(r.word), norm: norm(r.word), bangla: r.bangla || '', explanation: r.explanation || '',
-  exampleEN: r.exampleEN || '', exampleBN: r.exampleBN || '', partOfSpeech: r.partOfSpeech || '',
-  pronunciation: r.pronunciation || '', fav: !!r.fav, added: r.added || Date.now(), updated: r.updated || 0,
-});
+// Learning progress and notes that travel with each word. Firestore refuses undefined, so missing values go as null.
+const EXTRA_KEYS = ['synonyms', 'antonyms', 'memoryTip', 'due', 'ivl', 'ease', 'reps', 'lapses', 'seen', 'right', 'last', 'tricky', 'qSeen', 'qRight', 'mySentence', 'feedback', 'improved', 'sentenceOk'];
+const toRemote = e => {
+  const r = {
+    word: e.word, bangla: e.bangla, explanation: e.explanation, exampleEN: e.exampleEN, exampleBN: e.exampleBN,
+    partOfSpeech: e.partOfSpeech, pronunciation: e.pronunciation, fav: !!e.fav, added: e.added || Date.now(), updated: e.updated || Date.now(), deleted: false,
+  };
+  for (const k of EXTRA_KEYS) r[k] = e[k] ?? null;
+  return r;
+};
+const fromRemote = (id, r) => {
+  const e = {
+    id, word: clean(r.word), norm: norm(r.word), bangla: r.bangla || '', explanation: r.explanation || '',
+    exampleEN: r.exampleEN || '', exampleBN: r.exampleBN || '', partOfSpeech: r.partOfSpeech || '',
+    pronunciation: r.pronunciation || '', fav: !!r.fav, added: r.added || Date.now(), updated: r.updated || 0,
+  };
+  for (const k of EXTRA_KEYS) if (r[k] != null) e[k] = r[k];
+  return e;
+};
+const statsDoc = () => sync.fb.doc(sync.db, 'users', sync.user.uid, 'meta', 'stats');
+function syncStats() {
+  if (!sync.user) return;
+  sync.fb.setDoc(statsDoc(), { days: stats.days }, { merge: true }).catch(() => {});
+}
 const wordsCol = () => sync.fb.collection(sync.db, 'users', sync.user.uid, 'words');
 
 function startListening() {
   let first = true;
+  // Daily activity: keep the higher count for each day from either device.
+  sync.unsubStats = sync.fb.onSnapshot(statsDoc(), snap => {
+    const days = (snap.exists() && snap.data().days) || {};
+    let changed = false, behind = false;
+    for (const [k, n] of Object.entries(days)) if ((stats.days[k] || 0) < n) { stats.days[k] = n; changed = true; }
+    for (const [k, n] of Object.entries(stats.days)) if ((days[k] || 0) < n) behind = true;
+    if (changed) { if (store.db) store.set('stats', stats).catch(() => {}); renderAll(); }
+    if (behind) syncStats();
+  }, () => {});
   sync.unsub = sync.fb.onSnapshot(wordsCol(), snap => {
     let changed = false;
     for (const ch of snap.docChanges()) {
@@ -1066,7 +1671,10 @@ function startListening() {
     renderSync();
   }, err => { sync.error = 'Sync error: ' + err.message; renderSync(); });
 }
-function stopListening() { if (sync.unsub) { sync.unsub(); sync.unsub = null; } }
+function stopListening() {
+  if (sync.unsub) { sync.unsub(); sync.unsub = null; }
+  if (sync.unsubStats) { sync.unsubStats(); sync.unsubStats = null; }
+}
 
 async function writeMany(items) {
   if (!sync.user || !items.length) return;
@@ -1122,6 +1730,8 @@ function renderSync() {
     return;
   }
   if (!sync.user) {
+    // Keep anything already typed if the form is drawn again.
+    const typedEmail = $('#sync-email') ? $('#sync-email').value : '', typedPass = $('#sync-pass') ? $('#sync-pass').value : '';
     g.innerHTML = `<input id="sync-email" class="settings-input" type="email" placeholder="Email" value="${esc(sync.lastEmail || '')}" autocomplete="username" autocapitalize="off">
       <input id="sync-pass" class="settings-input" type="password" placeholder="Password" autocomplete="current-password" style="border-top:1px solid var(--line)">
       <button class="row link" id="sync-in">Sign in</button>
@@ -1129,6 +1739,8 @@ function renderSync() {
       <button class="row link" id="sync-reset">Forgot password</button>
       <button class="row danger" id="sync-forget">Remove setup code</button>`;
     foot.textContent = sync.error || 'Use the same email and password on every device.';
+    if (typedEmail) $('#sync-email').value = typedEmail;
+    if (typedPass) $('#sync-pass').value = typedPass;
     const creds = () => [clean($('#sync-email').value), $('#sync-pass').value];
     const run = async fn => {
       const [email, pass] = creds();
@@ -1168,14 +1780,13 @@ $$('.tab').forEach(t => t.addEventListener('click', () => {
   state.view = t.dataset.view;
   $$('.tab').forEach(x => x.classList.toggle('on', x === t));
   $$('.view').forEach(v => v.classList.toggle('active', v.id === 'view-' + state.view));
-  if (state.view === 'review') { nextCard(); }
   renderAll();
   window.scrollTo(0, 0);
 }));
 
 function renderAll() {
   renderWords();
-  if (state.view === 'review') renderReview();
+  if (state.view === 'learn') renderLearn();
   renderSettings();
 }
 
@@ -1192,6 +1803,8 @@ Serendipity,আকস্মিক সৌভাগ্য / দৈবযোগ,Fin
     await store.open();
     entries = (await store.get('entries')) || [];
     tombs = (await store.get('tombs')) || {};
+    stats = (await store.get('stats')) || { days: {} };
+    if (!stats.days) stats.days = {};
     // Older saves used random ids: switch to ids made from the word.
     entries.forEach(e => { e.id = wordId(e.norm); if (!e.updated) e.updated = e.added || Date.now(); });
   } catch (e) {

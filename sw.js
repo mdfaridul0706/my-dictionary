@@ -1,5 +1,5 @@
 // Keeps the app working offline. Only the AI lookup needs the internet.
-const CACHE = 'my-dictionary-v3';
+const CACHE = 'my-dictionary-v4';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png', './firebase.js'];
 
 self.addEventListener('install', event => {
